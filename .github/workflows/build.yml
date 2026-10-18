@@ -1,14 +1,14 @@
-name: RootHide 0.4.49 cloud build
+name: RootHide 0.4.50 cloud build
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'ScreenCoreHelper-0.4.49-minimal-clean.tar.gz'
+      - 'ScreenCoreHelper-0.4.50-bottom-swipe-experimental.tar.gz'
       - '.github/workflows/build.yml'
 permissions:
   contents: read
 concurrency:
-  group: helper-049-${{ github.ref }}
+  group: helper-050-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
@@ -29,12 +29,12 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           echo 'WARNING: this baseline previously caused a boot failure; cloud build is not a fix.'
-          ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-0.4.49-minimal-clean.tar.gz"
-          echo "77a168bc91e361236566bb1cc702b54a1399535cc01af4c36029fd3f8425e127  $ARCHIVE" | shasum -a 256 -c -
+          ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-0.4.50-bottom-swipe-experimental.tar.gz"
+          echo "28932d16e5c6e02075e0f6bc6234e6d483d21526ee4a7f0fa4772fe984542994  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
-          cd "$WORK/ScreenCoreHelper-0.4.49-minimal-clean"
+          cd "$WORK/ScreenCoreHelper-0.4.50-bottom-swipe-experimental"
           python3 - <<'PY'
           import pathlib, hashlib
           p = pathlib.Path('.')
@@ -96,7 +96,7 @@ jobs:
           assert len(debs) == 1, debs
           deb = debs[0]
           assert run('dpkg-deb','-f',str(deb),'Architecture').strip() == 'iphoneos-arm64e'
-          assert run('dpkg-deb','-f',str(deb),'Version').strip().startswith('0.4.49-minimal-clean')
+          assert run('dpkg-deb','-f',str(deb),'Version').strip().startswith('0.4.50-bottom-swipe-experimental')
           print(run('dpkg-deb','-I',str(deb)))
           print(run('dpkg-deb','-c',str(deb)))
           root = pathlib.Path(os.environ['RUNNER_TEMP'])/'inspect-deb'
@@ -127,7 +127,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: helper-049-roothide-${{ github.run_id }}
+          name: helper-050-roothide-${{ github.run_id }}
           path: cloud-output/
           if-no-files-found: warn
           retention-days: 3
