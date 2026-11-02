@@ -22,7 +22,7 @@ jobs:
           mkdir -p cloud-output
           OUT="$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$OUT/build.log") 2>&1
-          echo 'f424d90cd5206bc2e17acd2712a635221c52847eae54e2e5cc021519a38bee2d  smooth-dual-source.tar.gz' | shasum -a 256 -c -
+          echo '12337fc9b80e56e0b41a37f54baadf173155288d827df956b7d407a79569f0a5  smooth-dual-source.tar.gz' | shasum -a 256 -c -
           cp smooth-dual-source.tar.gz "$OUT/"
           git rev-parse HEAD > "$OUT/COMMIT.txt"
           tar -xzf smooth-dual-source.tar.gz -C "$RUNNER_TEMP"
