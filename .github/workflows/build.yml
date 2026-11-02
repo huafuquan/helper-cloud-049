@@ -1,14 +1,14 @@
-name: RootHide 0.4.71 zone35 cloud build
+name: RootHide 0.5.17 ARC performance cloud build
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'ScreenCoreHelper-0.4.71-zone35.tar.gz'
+      - 'ScreenCoreHelper-0.5.17-arc-performance-test-source.tar.gz'
       - '.github/workflows/build.yml'
 permissions:
   contents: read
 concurrency:
-  group: helper-071-${{ github.ref }}
+  group: helper-0517-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
@@ -28,13 +28,12 @@ jobs:
           set -euo pipefail
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
-          echo 'WARNING: this baseline previously caused a boot failure; cloud build is not a fix.'
-          ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-0.4.71-zone35.tar.gz"
-          echo "afc0b62a3178d26b975244aca8eb91e56a80d5d16c3b1e83d3332dc6c8e9a8ab  $ARCHIVE" | shasum -a 256 -c -
+          ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-0.5.17-arc-performance-test-source.tar.gz"
+          echo "7eecce80188403091abfb4fb80c1dee35ac2f1ed6fc8088e0ec23b6a9f57c832  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
-          cd "$WORK/ScreenCoreHelper-0.4.71-zone35-clean"
+          cd "$WORK/ScreenCoreHelper-0.5.17-arc-performance-test"
           python3 - <<'PY'
           import pathlib, hashlib
           p = pathlib.Path('.')
@@ -50,6 +49,9 @@ jobs:
           print('Archive SHA256 and complete manifest: PASS')
           PY
           SOURCE="$PWD"
+          cp "$ARCHIVE" "$GITHUB_WORKSPACE/cloud-output/"
+          echo "SOURCE_COMMIT=$GITHUB_SHA RUN_URL=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          git -C "$GITHUB_WORKSPACE" rev-parse HEAD > "$GITHUB_WORKSPACE/cloud-output/COMMIT.txt"
           xcode-select -p
           xcodebuild -version
           CC="$(xcrun --find clang)"
@@ -79,16 +81,16 @@ jobs:
           # Compile/link probe uses the SAME patched 16.5 SDK, iOS 15 target and Apple toolchain.
           # This tests compiler/linker acceptance, NOT runtime ABI/PAC compatibility.
           printf 'int main(void){return 0;}\n' > "$RUNNER_TEMP/probe.c"
-          for arch in arm64 arm64e; do
+          for arch in arm64e; do
             "$CC" -arch "$arch" -isysroot "$SDK" -miphoneos-version-min=15.0 \
               "$RUNNER_TEMP/probe.c" -o "$RUNNER_TEMP/probe-$arch"
             xcrun lipo -info "$RUNNER_TEMP/probe-$arch"
           done
           cd "$SOURCE"
           SDK="$SDK" THEOS="$THEOS" CLANG="$CC" sh ./validate.sh
-          make clean FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS="arm64 arm64e" \
+          make clean FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS="arm64e" \
             TARGET_CC="$CC" TARGET_CXX="$CXX" TARGET_LD="$CXX"
-          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS="arm64 arm64e" \
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS="arm64e" \
             TARGET_CC="$CC" TARGET_CXX="$CXX" TARGET_LD="$CXX" 2>&1
           python3 - <<'PY'
           import pathlib, subprocess, plistlib, os, shutil, hashlib
@@ -97,7 +99,7 @@ jobs:
           assert len(debs) == 1, debs
           deb = debs[0]
           assert run('dpkg-deb','-f',str(deb),'Architecture').strip() == 'iphoneos-arm64e'
-          assert run('dpkg-deb','-f',str(deb),'Version').strip().startswith('0.4.71-zone35')
+          assert run('dpkg-deb','-f',str(deb),'Version').strip().startswith('0.5.17-arc-performance-test')
           print(run('dpkg-deb','-I',str(deb)))
           print(run('dpkg-deb','-c',str(deb)))
           root = pathlib.Path(os.environ['RUNNER_TEMP'])/'inspect-deb'
@@ -112,7 +114,7 @@ jobs:
           with pl.open('rb') as f: data = plistlib.load(f)
           assert data == {'Filter': {'Bundles': ['com.apple.springboard','com.apple.Preferences']}}, data
           archs = run('xcrun','lipo','-archs',str(lib)).split()
-          assert set(archs) == {'arm64','arm64e'}, archs
+          assert set(archs) == {'arm64e'}, archs
           print(run('xcrun','lipo','-info',str(lib)))
           print(run('xcrun','otool','-hv',str(lib)))
           print(run('xcrun','otool','-L',str(lib)))
@@ -128,7 +130,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: helper-071-roothide-${{ github.run_id }}
+          name: helper-0517-roothide-${{ github.run_id }}
           path: cloud-output/
           if-no-files-found: warn
           retention-days: 3
