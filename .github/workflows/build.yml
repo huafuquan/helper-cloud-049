@@ -1,0 +1,173 @@
+name: BottomSwipeKeyboard 0.1.0 RootHide candidate
+on:
+  workflow_dispatch:
+  push:
+    branches: [bottom-swipe-keyboard-010-cloud]
+    paths:
+      - 'BottomSwipeKeyboard-0.1.0-source.tar.gz'
+      - '.github/workflows/build.yml'
+permissions:
+  contents: read
+concurrency:
+  group: bottom-swipe-keyboard-010-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 35
+    env:
+      THEOS: ${{ github.workspace }}/.roothide-theos
+      THEOS_PACKAGE_SCHEME: roothide
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify baseline, initialize, build and inspect (no install)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/cloud-output"
+          exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
+          ARCHIVE="$GITHUB_WORKSPACE/BottomSwipeKeyboard-0.1.0-source.tar.gz"
+          echo "f22148b441651ec63dd411bef35bf31e9b46db1f68f4cd6f2ac0f82f9db98438  $ARCHIVE" | shasum -a 256 -c -
+          WORK="$RUNNER_TEMP/helper-source"
+          mkdir -p "$WORK"
+          tar -xzf "$ARCHIVE" -C "$WORK"
+          cd "$WORK/BottomSwipeKeyboard"
+          python3 - <<'PY'
+          import pathlib, hashlib
+          p = pathlib.Path('.')
+          listed = set()
+          for line in (p/'MANIFEST.sha256').read_text().splitlines():
+              digest, name = line.split('  ', 1)
+              f = p/name
+              assert f.is_file() and not f.is_symlink(), name
+              assert hashlib.sha256(f.read_bytes()).hexdigest() == digest, name
+              listed.add(name)
+          actual = {str(f) for f in p.rglob('*') if f.is_file()}
+          assert actual == listed | {'MANIFEST.sha256'}, actual ^ listed
+          print('Archive SHA256 and complete manifest: PASS')
+          PY
+          SOURCE="$PWD"
+          cp "$ARCHIVE" "$GITHUB_WORKSPACE/cloud-output/"
+          echo "SOURCE_COMMIT=$GITHUB_SHA RUN_URL=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          cp "$GITHUB_WORKSPACE/.github/workflows/build.yml" "$GITHUB_WORKSPACE/cloud-output/build.yml"
+          shasum -a 256 "$ARCHIVE" > "$GITHUB_WORKSPACE/cloud-output/BottomSwipeKeyboard-0.1.0-source.tar.gz.sha256"
+          cp REPORT.txt TESTS.txt MANIFEST.sha256 "$GITHUB_WORKSPACE/cloud-output/"
+          echo "https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > "$GITHUB_WORKSPACE/cloud-output/RUN.txt"
+          git -C "$GITHUB_WORKSPACE" rev-parse HEAD > "$GITHUB_WORKSPACE/cloud-output/COMMIT.txt"
+          xcode-select -p
+          xcodebuild -version
+          CC="$(xcrun --find clang)"
+          CXX="$(xcrun --find clang++)"
+          "$CC" --version
+          "$CC" --version | /usr/bin/grep -q 'Apple clang'
+          "$CC" --version | /usr/bin/grep -q "Apple clang version 17"
+          brew install ldid xz dpkg
+          brew list --versions ldid xz dpkg
+          git init "$THEOS"
+          git -C "$THEOS" remote add origin https://github.com/roothide/theos.git
+          git -C "$THEOS" fetch --depth 1 origin cfba89a53a05b4a1b822121158acc3669c20602f
+          git -C "$THEOS" checkout --detach FETCH_HEAD
+          git -C "$THEOS" submodule update --init --recursive
+          git -C "$THEOS" submodule status --recursive
+          test -f "$THEOS/vendor/mod/roothide/package/deb.mk"
+          SDKREPO="$RUNNER_TEMP/theos-sdks"
+          git init "$SDKREPO"
+          git -C "$SDKREPO" remote add origin https://github.com/theos/sdks.git
+          git -C "$SDKREPO" sparse-checkout init --cone
+          git -C "$SDKREPO" sparse-checkout set iPhoneOS16.5.sdk
+          git -C "$SDKREPO" fetch --depth 1 --filter=blob:none origin 0222fd5413cf4b9af096f37b4621afa2688572f7
+          git -C "$SDKREPO" checkout --detach FETCH_HEAD
+          mkdir -p "$THEOS/sdks"
+          cp -R "$SDKREPO/iPhoneOS16.5.sdk" "$THEOS/sdks/"
+          SDK="$THEOS/sdks/iPhoneOS16.5.sdk"
+          test -d "$SDK/System/Library/PrivateFrameworks/Preferences.framework"
+          # Compile/link probe uses the SAME patched 16.5 SDK, iOS 15 target and Apple toolchain.
+          # This tests compiler/linker acceptance, NOT runtime ABI/PAC compatibility.
+          printf 'int main(void){return 0;}\n' > "$RUNNER_TEMP/probe.c"
+          for arch in arm64e; do
+            "$CC" -arch "$arch" -isysroot "$SDK" -miphoneos-version-min=15.0 \
+              "$RUNNER_TEMP/probe.c" -o "$RUNNER_TEMP/probe-$arch"
+            xcrun lipo -info "$RUNNER_TEMP/probe-$arch"
+          done
+          cd "$SOURCE"
+          for test in *test.cpp; do
+            "$CXX" -isysroot "$(xcrun --sdk macosx --show-sdk-path)" -isystem "$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/include/c++/v1" -std=c++17 -Wall -Wextra -Werror "$test" -o "$RUNNER_TEMP/host-test"
+            "$RUNNER_TEMP/host-test"
+          done
+          SDK="$SDK" THEOS="$THEOS" CLANG="$CC" sh ./validate.sh
+          make clean FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS="arm64e" \
+            TARGET_CC="$CC" TARGET_CXX="$CXX" TARGET_LD="$CXX"
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS="arm64e" \
+            TARGET_CC="$CC" TARGET_CXX="$CXX" TARGET_LD="$CXX" 2>&1
+          python3 - <<'PY'
+          import pathlib, subprocess, plistlib, os, shutil, hashlib
+          run = lambda *a: subprocess.check_output(a, text=True)
+          debs = list(pathlib.Path('packages').glob('*.deb'))
+          assert len(debs) == 1, debs
+          deb = debs[0]
+          assert run('dpkg-deb','-f',str(deb),'Architecture').strip() == 'iphoneos-arm64e'
+          assert run('dpkg-deb','-f',str(deb),'Version').strip() == '0.1.0'
+          for field, expected in {'Package':'com.hua.bottomswipekeyboard','Author':'hua','Maintainer':'hua','Name':'BottomSwipeKeyboard'}.items():
+              assert run('dpkg-deb','-f',str(deb),field).strip() == expected, field
+          print(run('dpkg-deb','-I',str(deb)))
+          print(run('dpkg-deb','-c',str(deb)))
+          root = pathlib.Path(os.environ['RUNNER_TEMP'])/'inspect-deb'
+          subprocess.run(['dpkg-deb','-x',str(deb),str(root)],check=True)
+          dylibs = list(root.rglob('*.dylib'))
+          plists = list(root.rglob('*.plist'))
+          assert len(dylibs) == len(plists) == 2, (dylibs,plists)
+          assert {x.stem for x in dylibs} == {'BottomSwipeKeyboard','BottomSwipeKeyboardWeType'}
+          for lib in dylibs:
+              pl=lib.with_suffix('.plist')
+              assert str(lib.parent.relative_to(root)) == 'Library/MobileSubstrate/DynamicLibraries'
+              expected=['com.apple.springboard'] if lib.stem=='BottomSwipeKeyboard' else ['com.tencent.wetype.keyboard']
+              assert plistlib.loads(pl.read_bytes()) == {'Filter':{'Bundles':expected}}
+              assert run('xcrun','lipo','-archs',str(lib)).split() == ['arm64e']
+              for flag in ['-hv','-L','-l']: print(run('xcrun','otool',flag,str(lib)))
+              subprocess.run(['ldid','-e',str(lib)],check=True)
+              import struct
+              binary=lib.read_bytes(); header=struct.unpack_from('<8I',binary)
+              assert header[0]==0xfeedfacf and header[1]==0x100000c and header[2]&0xffffff==2 and header[3]==6
+              pos=32; signature=None
+              for _ in range(header[4]):
+                  cmd,size=struct.unpack_from('<II',binary,pos)
+                  if cmd==0x1d: signature=struct.unpack_from('<II',binary,pos+8)
+                  pos+=size
+              assert signature and sum(signature)<=len(binary)
+              blob=binary[signature[0]:sum(signature)]
+              magic,length,count=struct.unpack_from('>III',blob)
+              assert magic==0xfade0cc0 and length<=len(blob)
+              verified=0
+              for i in range(count):
+                  slot,offset=struct.unpack_from('>II',blob,12+i*8)
+                  magic,size=struct.unpack_from('>II',blob,offset)
+                  assert offset+size<=length
+                  if magic!=0xfade0c02: continue
+                  version,flags,hashoff,identoff,special,pages,limit=struct.unpack_from('>7I',blob,offset+8)
+                  hs,ht,platform,page=struct.unpack_from('>4B',blob,offset+36)
+                  assert (ht,hs) in [(1,20),(2,32)] and limit<=signature[0] and pages==(limit+(1<<page)-1)//(1<<page)
+                  for n in range(pages):
+                      digest=(hashlib.sha256 if ht==2 else hashlib.sha1)(binary[n*(1<<page):min((n+1)*(1<<page),limit)]).digest()
+                      assert digest==blob[offset+hashoff+n*hs:offset+hashoff+(n+1)*hs],(lib.name,n)
+                  verified+=1
+                  print('CodeDirectory page hashes PASS',lib.name,pages,ht,hex(flags))
+              assert verified>0
+
+              print('SIGNED ARM64E CHECK PASS',lib.name,hashlib.sha256(lib.read_bytes()).hexdigest())
+          output = pathlib.Path(os.environ['GITHUB_WORKSPACE'])/'cloud-output'
+          shutil.copy2(deb, output/deb.name)
+          digest = hashlib.sha256(deb.read_bytes()).hexdigest()
+          (output/'SHA256SUMS.txt').write_text(f'{digest}  {deb.name}\n')
+          print('STATIC PACKAGE CHECKS PASS; NOT a device safety/ABI/trust validation.')
+          PY
+      - name: Upload checked package, checksum and available log (also on failure)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: bottom-swipe-keyboard-010-roothide-${{ github.run_id }}
+          path: cloud-output/
+          if-no-files-found: warn
+          retention-days: 3
