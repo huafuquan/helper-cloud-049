@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-0.5.27-home-dock-candidate.tar.gz"
-          echo "4cd2d357d099b3725c9304eb1de34932f855367ff5e4ff0dde84df2917e3f183  $ARCHIVE" | shasum -a 256 -c -
+          echo "cfa4f1c1a3949954a4de616a6f7441647ff121ae83d062301807e57b9f23985f  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -97,6 +97,7 @@ jobs:
             "$CXX" -isysroot "$(xcrun --sdk macosx --show-sdk-path)" -isystem "$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/include/c++/v1" -std=c++17 -Wall -Wextra -Werror "$test" -o "$RUNNER_TEMP/host-test"
             "$RUNNER_TEMP/host-test"
           done
+          python3 static-0527.py
           SDK="$SDK" THEOS="$THEOS" CLANG="$CC" sh ./validate.sh
           make clean FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS="arm64e" \
             TARGET_CC="$CC" TARGET_CXX="$CXX" TARGET_LD="$CXX"
