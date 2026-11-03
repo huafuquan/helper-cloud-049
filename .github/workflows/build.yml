@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-0.5.27-home-dock-candidate.tar.gz"
-          echo "cfa4f1c1a3949954a4de616a6f7441647ff121ae83d062301807e57b9f23985f  $ARCHIVE" | shasum -a 256 -c -
+          echo "bd68f521da4a27fbb5126da1d7e648e7b07710d7ecd4fb4e33d1c1ba47754751  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -100,9 +100,9 @@ jobs:
           python3 static-0527.py
           SDK="$SDK" THEOS="$THEOS" CLANG="$CC" sh ./validate.sh
           make clean FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS="arm64e" \
-            TARGET_CC="$CC" TARGET_CXX="$CXX" TARGET_LD="$CXX"
+            TARGET_CC="$CC" TARGET_CXX="$CXX" TARGET_LD="$CXX" TARGET_CODESIGN="/usr/bin/codesign" TARGET_CODESIGN_FLAGS="--force --sign -"
           make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS="arm64e" \
-            TARGET_CC="$CC" TARGET_CXX="$CXX" TARGET_LD="$CXX" 2>&1
+            TARGET_CC="$CC" TARGET_CXX="$CXX" TARGET_LD="$CXX" TARGET_CODESIGN="/usr/bin/codesign" TARGET_CODESIGN_FLAGS="--force --sign -" 2>&1
           python3 - <<'PY'
           import pathlib, subprocess, plistlib, os, shutil, hashlib
           run = lambda *a: subprocess.check_output(a, text=True)
