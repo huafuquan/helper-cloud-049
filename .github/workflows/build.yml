@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/WeTypeCleanSix-0.2.1-source.tar.gz"
-          echo "4191f50c5db416d24530252a59c57851049dce469eaa0bd90292f9ce921f909a  $ARCHIVE" | shasum -a 256 -c -
+          echo "ad96b11f018e46bc2253d297e23a2ec58c44c9e4643425ab6cb7de6911867d9b  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -97,6 +97,7 @@ jobs:
             "$CXX" -isysroot "$(xcrun --sdk macosx --show-sdk-path)" -isystem "$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/include/c++/v1" -std=c++17 -Wall -Wextra -Werror "$test" -o "$RUNNER_TEMP/host-test"
             "$RUNNER_TEMP/host-test"
           done
+          python3 production-test.py
           SDK="$SDK" THEOS="$THEOS" CLANG="$CC" sh ./validate.sh
           make clean FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS="arm64e" \
             TARGET_CC="$CC" TARGET_CXX="$CXX" TARGET_LD="$CXX"
