@@ -1,15 +1,15 @@
-name: RootHide 0.5.27 home dock candidate cloud build
+name: RootHide 0.5.28 home dock candidate cloud build
 on:
   workflow_dispatch:
   push:
-    branches: [home-dock-0527-cloud]
+    branches: [home-dock-0528-cloud]
     paths:
-      - 'ScreenCoreHelper-0.5.27-home-dock-candidate.tar.gz'
+      - 'ScreenCoreHelper-0.5.28-home-dock-candidate.tar.gz'
       - '.github/workflows/build.yml'
 permissions:
   contents: read
 concurrency:
-  group: helper-0527-${{ github.ref }}
+  group: helper-0528-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
@@ -29,12 +29,12 @@ jobs:
           set -euo pipefail
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
-          ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-0.5.27-home-dock-candidate.tar.gz"
-          echo "2ee9eb9224d16af1de39ee9b39a3d5a7d58bb9efc4bb7d14c6fa9220d37d5acc  $ARCHIVE" | shasum -a 256 -c -
+          ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-0.5.28-home-dock-candidate.tar.gz"
+          echo "fc4ae48d1119ec339b0bb3b155d586c0983d86807c7e4c77ec54e3abe59b381a  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
-          cd "$WORK/ScreenCoreHelper-0.5.27-home-dock-candidate"
+          cd "$WORK/ScreenCoreHelper-0.5.28-home-dock-candidate"
           python3 - <<'PY'
           import pathlib, hashlib
           p = pathlib.Path('.')
@@ -53,8 +53,8 @@ jobs:
           cp "$ARCHIVE" "$GITHUB_WORKSPACE/cloud-output/"
           echo "SOURCE_COMMIT=$GITHUB_SHA RUN_URL=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           cp "$GITHUB_WORKSPACE/.github/workflows/build.yml" "$GITHUB_WORKSPACE/cloud-output/build.yml"
-          shasum -a 256 "$ARCHIVE" > "$GITHUB_WORKSPACE/cloud-output/ScreenCoreHelper-0.5.27-home-dock-candidate.tar.gz.sha256"
-          cp REPORT-0527.txt DIFF-0527.patch TEST-0527.log MANIFEST.sha256 "$GITHUB_WORKSPACE/cloud-output/"
+          shasum -a 256 "$ARCHIVE" > "$GITHUB_WORKSPACE/cloud-output/ScreenCoreHelper-0.5.28-home-dock-candidate.tar.gz.sha256"
+          cp REPORT-0528.txt DIFF-0528.patch TEST-0528.log MANIFEST.sha256 "$GITHUB_WORKSPACE/cloud-output/"
           echo "https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > "$GITHUB_WORKSPACE/cloud-output/RUN.txt"
           git -C "$GITHUB_WORKSPACE" rev-parse HEAD > "$GITHUB_WORKSPACE/cloud-output/COMMIT.txt"
           xcode-select -p
@@ -97,7 +97,7 @@ jobs:
             "$CXX" -isysroot "$(xcrun --sdk macosx --show-sdk-path)" -isystem "$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/include/c++/v1" -std=c++17 -Wall -Wextra -Werror "$test" -o "$RUNNER_TEMP/host-test"
             "$RUNNER_TEMP/host-test"
           done
-          python3 static-0527.py
+          python3 static-0528.py
           SDK="$SDK" THEOS="$THEOS" CLANG="$CC" sh ./validate.sh
           make clean FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS="arm64e" \
             TARGET_CC="$CC" TARGET_CXX="$CXX" TARGET_LD="$CXX" TARGET_CODESIGN="/usr/bin/codesign" TARGET_CODESIGN_FLAGS="--force --sign -"
@@ -110,7 +110,7 @@ jobs:
           assert len(debs) == 1, debs
           deb = debs[0]
           assert run('dpkg-deb','-f',str(deb),'Architecture').strip() == 'iphoneos-arm64e'
-          assert run('dpkg-deb','-f',str(deb),'Version').strip() == '0.5.27'
+          assert run('dpkg-deb','-f',str(deb),'Version').strip() == '0.5.28'
           for field, expected in {'Package':'com.hua.screencorehelper','Author':'hua','Maintainer':'hua','Name':'ScreenCore Helper','Conflicts':'com.susudear.screencorelandscapelayoutfix','Replaces':'com.susudear.screencorelandscapelayoutfix','Provides':'com.susudear.screencorelandscapelayoutfix'}.items():
               assert run('dpkg-deb','-f',str(deb),field).strip() == expected, field
           print(run('dpkg-deb','-I',str(deb)))
@@ -145,7 +145,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: helper-0527-roothide-${{ github.run_id }}
+          name: helper-0528-roothide-${{ github.run_id }}
           path: cloud-output/
           if-no-files-found: warn
           retention-days: 3
