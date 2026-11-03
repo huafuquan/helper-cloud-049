@@ -89,9 +89,9 @@ jobs:
             xcrun lipo -info "$RUNNER_TEMP/probe-$arch"
           done
           cd "$SOURCE"
-          "$CXX" -std=c++17 -Wall -Wextra -Werror capacity-host-test.cpp -o "$RUNNER_TEMP/policy-test"
+          "$CXX" -isysroot "$(xcrun --sdk macosx --show-sdk-path)" -isystem "$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/include/c++/v1" -std=c++17 -Wall -Wextra -Werror capacity-host-test.cpp -o "$RUNNER_TEMP/policy-test"
           "$RUNNER_TEMP/policy-test"
-          "$CXX" -std=c++17 -Wall -Wextra -Werror capacity-transaction-test.cpp -o "$RUNNER_TEMP/transaction-test"
+          "$CXX" -isysroot "$(xcrun --sdk macosx --show-sdk-path)" -isystem "$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/include/c++/v1" -std=c++17 -Wall -Wextra -Werror capacity-transaction-test.cpp -o "$RUNNER_TEMP/transaction-test"
           "$RUNNER_TEMP/transaction-test"
           SDK="$SDK" THEOS="$THEOS" CLANG="$CC" sh ./validate.sh
           make clean FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS="arm64e" \
