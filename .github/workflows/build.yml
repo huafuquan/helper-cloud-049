@@ -149,4 +149,3 @@ jobs:
           path: cloud-output/
           if-no-files-found: warn
           retention-days: 3
-  tab_id: 1
