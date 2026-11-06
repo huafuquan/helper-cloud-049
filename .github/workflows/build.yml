@@ -1,14 +1,15 @@
-name: RootHide 0.4.71 zone35 cloud build
+name: RootHide 0.5.75 landscape relay candidate cloud build
 on:
   workflow_dispatch:
   push:
+    branches: [cloud0575]
     paths:
-      - 'ScreenCoreHelper-0.4.71-zone35.tar.gz'
+      - 'ScreenCoreHelper-0.5.75-actual-source.tar.gz'
       - '.github/workflows/build.yml'
 permissions:
   contents: read
 concurrency:
-  group: helper-071-${{ github.ref }}
+  group: helper-0575-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
@@ -28,13 +29,12 @@ jobs:
           set -euo pipefail
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
-          echo 'WARNING: this baseline previously caused a boot failure; cloud build is not a fix.'
-          ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-0.4.71-zone35.tar.gz"
-          echo "afc0b62a3178d26b975244aca8eb91e56a80d5d16c3b1e83d3332dc6c8e9a8ab  $ARCHIVE" | shasum -a 256 -c -
+          ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-0.5.75-actual-source.tar.gz"
+          echo "45b6cdd7301b2f359df4f9c11c5ad7ea150150fe522ce813322944318e3f152e  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
-          cd "$WORK/ScreenCoreHelper-0.4.71-zone35-clean"
+          cd "$WORK/ScreenCoreHelper-0.5.75-candidate"
           python3 - <<'PY'
           import pathlib, hashlib
           p = pathlib.Path('.')
@@ -50,12 +50,20 @@ jobs:
           print('Archive SHA256 and complete manifest: PASS')
           PY
           SOURCE="$PWD"
+          cp "$ARCHIVE" "$GITHUB_WORKSPACE/cloud-output/"
+          echo "SOURCE_COMMIT=$GITHUB_SHA RUN_URL=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          cp "$GITHUB_WORKSPACE/.github/workflows/build.yml" "$GITHUB_WORKSPACE/cloud-output/build.yml"
+          shasum -a 256 "$ARCHIVE" > "$GITHUB_WORKSPACE/cloud-output/ScreenCoreHelper-0.5.75-actual-source.tar.gz.sha256"
+          cp MANIFEST.sha256 "$GITHUB_WORKSPACE/cloud-output/"
+          echo "https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > "$GITHUB_WORKSPACE/cloud-output/RUN.txt"
+          git -C "$GITHUB_WORKSPACE" rev-parse HEAD > "$GITHUB_WORKSPACE/cloud-output/COMMIT.txt"
           xcode-select -p
           xcodebuild -version
           CC="$(xcrun --find clang)"
           CXX="$(xcrun --find clang++)"
           "$CC" --version
           "$CC" --version | /usr/bin/grep -q 'Apple clang'
+          "$CC" --version | /usr/bin/grep -q "Apple clang version 17"
           brew install ldid xz dpkg
           brew list --versions ldid xz dpkg
           git init "$THEOS"
@@ -79,56 +87,33 @@ jobs:
           # Compile/link probe uses the SAME patched 16.5 SDK, iOS 15 target and Apple toolchain.
           # This tests compiler/linker acceptance, NOT runtime ABI/PAC compatibility.
           printf 'int main(void){return 0;}\n' > "$RUNNER_TEMP/probe.c"
-          for arch in arm64 arm64e; do
+          for arch in arm64e; do
             "$CC" -arch "$arch" -isysroot "$SDK" -miphoneos-version-min=15.0 \
               "$RUNNER_TEMP/probe.c" -o "$RUNNER_TEMP/probe-$arch"
             xcrun lipo -info "$RUNNER_TEMP/probe-$arch"
           done
           cd "$SOURCE"
+          HOST_CXX="$CXX" python3 tests/suite.py
           SDK="$SDK" THEOS="$THEOS" CLANG="$CC" sh ./validate.sh
-          make clean FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS="arm64 arm64e" \
-            TARGET_CC="$CC" TARGET_CXX="$CXX" TARGET_LD="$CXX"
-          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS="arm64 arm64e" \
-            TARGET_CC="$CC" TARGET_CXX="$CXX" TARGET_LD="$CXX" 2>&1
-          python3 - <<'PY'
-          import pathlib, subprocess, plistlib, os, shutil, hashlib
-          run = lambda *a: subprocess.check_output(a, text=True)
-          debs = list(pathlib.Path('packages').glob('*.deb'))
-          assert len(debs) == 1, debs
-          deb = debs[0]
-          assert run('dpkg-deb','-f',str(deb),'Architecture').strip() == 'iphoneos-arm64e'
-          assert run('dpkg-deb','-f',str(deb),'Version').strip().startswith('0.4.71-zone35')
-          print(run('dpkg-deb','-I',str(deb)))
-          print(run('dpkg-deb','-c',str(deb)))
-          root = pathlib.Path(os.environ['RUNNER_TEMP'])/'inspect-deb'
-          subprocess.run(['dpkg-deb','-x',str(deb),str(root)],check=True)
-          dylibs = list(root.rglob('*.dylib'))
-          plists = list(root.rglob('*.plist'))
-          assert len(dylibs) == len(plists) == 1, (dylibs,plists)
-          lib, pl = dylibs[0], plists[0]
-          assert lib.name == 'ScreenCoreHelperUnified.dylib'
-          assert pl.name == 'ScreenCoreHelperUnified.plist' and pl.parent == lib.parent
-          assert str(lib.relative_to(root)) == 'Library/MobileSubstrate/DynamicLibraries/ScreenCoreHelperUnified.dylib'
-          with pl.open('rb') as f: data = plistlib.load(f)
-          assert data == {'Filter': {'Bundles': ['com.apple.springboard','com.apple.Preferences']}}, data
-          archs = run('xcrun','lipo','-archs',str(lib)).split()
-          assert set(archs) == {'arm64','arm64e'}, archs
-          print(run('xcrun','lipo','-info',str(lib)))
-          print(run('xcrun','otool','-hv',str(lib)))
-          print(run('xcrun','otool','-L',str(lib)))
-          print(run('xcrun','otool','-l',str(lib)))
-          subprocess.run(['ldid','-e',str(lib)],check=True)
-          output = pathlib.Path(os.environ['GITHUB_WORKSPACE'])/'cloud-output'
-          shutil.copy2(deb, output/deb.name)
-          digest = hashlib.sha256(deb.read_bytes()).hexdigest()
-          (output/'SHA256SUMS.txt').write_text(f'{digest}  {deb.name}\n')
-          print('STATIC PACKAGE CHECKS PASS; NOT a device safety/ABI/trust validation.')
-          PY
+          make clean FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS="arm64e" \
+            TARGET_CC="$CC" TARGET_CXX="$CXX" TARGET_LD="$CXX" TARGET_CODESIGN="/usr/bin/codesign" TARGET_CODESIGN_FLAGS="--force --sign -"
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS="arm64e" \
+            TARGET_CC="$CC" TARGET_CXX="$CXX" TARGET_LD="$CXX" TARGET_CODESIGN="/usr/bin/codesign" TARGET_CODESIGN_FLAGS="--force --sign -" 2>&1
+          python3 tools/normalize-deb-owner.py packages/*.deb
+          python3 tools/verify-artifact.py packages
+          cp packages/*.deb packages/VERIFY.txt "$GITHUB_WORKSPACE/cloud-output/"
+          D=.theos/_/Library/MobileSubstrate/DynamicLibraries/ScreenCoreHelperUnified.dylib
+          xcrun lipo -archs "$D"
+          xcrun otool -hv "$D"
+          xcrun otool -L "$D"
+          codesign -dvvv "$D" 2>&1 || true
+          cd "$GITHUB_WORKSPACE/cloud-output"
+          shasum -a 256 *.deb *.tar.gz > SHA256SUMS.txt
       - name: Upload checked package, checksum and available log (also on failure)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: helper-071-roothide-${{ github.run_id }}
+          name: helper-0575-roothide-${{ github.run_id }}
           path: cloud-output/
           if-no-files-found: warn
           retention-days: 3
