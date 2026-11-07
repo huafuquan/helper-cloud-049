@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/WeTypeCleanSix-0.2.0.6-extension-test-source.tar.gz"
-          echo "57812a1aa8599cebe976708f553bd12884b3a9209fd778b1f711158e9712fbe0  $ARCHIVE" | shasum -a 256 -c -
+          echo "c8d4d31c55fec43aa371722b62f7b029ab7fed4fa64c9aafcd0c2ea660e780e0  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
