@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/WeTypeCleanSix-0.2.0.7-bottom-test-source.tar.gz"
-          echo "3c2c852116e45345d21d64f910ab60fece407f45ff8e00320aec422076756464  $ARCHIVE" | shasum -a 256 -c -
+          echo "b6cfe1c20628567035ae0e6864403d98cf3d47925ab970c0d3ee869abbd0e918  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -93,7 +93,8 @@ jobs:
             xcrun lipo -info "$RUNNER_TEMP/probe-$arch"
           done
           cd "$SOURCE"
-          python3 tests/bottom-test.py
+          python3 tests/bottom-scenarios.py
+          python3 tests/extension-test.py
           sh tests/run-mac-tests.sh
           make clean FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS="arm64e" \
             TARGET_CC="$CC" TARGET_CXX="$CXX" TARGET_LD="$CXX" TARGET_CODESIGN="$(command -v ldid)"
