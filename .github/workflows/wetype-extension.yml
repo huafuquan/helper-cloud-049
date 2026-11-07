@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/WeTypeCleanSix-0.2.0.6-extension-test-source.tar.gz"
-          echo "912c35ea1cdbd5c495e16f674f938ad8d019bb922d70fd34f93b367a7fb159bd  $ARCHIVE" | shasum -a 256 -c -
+          echo "57812a1aa8599cebe976708f553bd12884b3a9209fd778b1f711158e9712fbe0  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -96,9 +96,9 @@ jobs:
           python3 tests/extension-test.py
           sh tests/run-mac-tests.sh
           make clean FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS="arm64e" \
-            TARGET_CC="$CC" TARGET_CXX="$CXX" TARGET_LD="$CXX" TARGET_CODESIGN="/usr/bin/codesign" TARGET_CODESIGN_FLAGS="--force --sign -"
+            TARGET_CC="$CC" TARGET_CXX="$CXX" TARGET_LD="$CXX" TARGET_CODESIGN="$(command -v ldid)"
           make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS="arm64e" \
-            TARGET_CC="$CC" TARGET_CXX="$CXX" TARGET_LD="$CXX" TARGET_CODESIGN="/usr/bin/codesign" TARGET_CODESIGN_FLAGS="--force --sign -" 2>&1
+            TARGET_CC="$CC" TARGET_CXX="$CXX" TARGET_LD="$CXX" TARGET_CODESIGN="$(command -v ldid)" 2>&1
           python3 tests/normalize-deb-owner.py packages/*.deb
           python3 tests/verify-extension-package.py packages
           cp packages/*.deb packages/VERIFY.txt "$GITHUB_WORKSPACE/cloud-output/"
@@ -106,6 +106,7 @@ jobs:
           xcrun lipo -archs "$D"
           xcrun otool -hv "$D"
           xcrun otool -L "$D"
+          ldid -e .theos/_/usr/libexec/WeTypeCleanSixPriority
           codesign -dvvv "$D" 2>&1 || true
           cd "$GITHUB_WORKSPACE/cloud-output"
           shasum -a 256 *.deb *.tar.gz > SHA256SUMS.txt
