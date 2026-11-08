@@ -1,15 +1,15 @@
-name: InstaLauncher ARC Bridge beta1 macOS arm64e
+name: InstaLauncher ARC Bridge beta2 macOS arm64e
 on:
   workflow_dispatch:
   push:
-    branches: [instalauncher-arc-bridge-beta1]
+    branches: [instalauncher-arc-bridge-beta2]
     paths:
-      - 'InstaLauncherARCBridge-0.1.0-beta1-actual-source.tar.gz'
+      - 'InstaLauncherARCBridge-0.1.0-beta2-actual-source.tar.gz'
       - '.github/workflows/build.yml'
 permissions:
   contents: read
 concurrency:
-  group: instalauncher-arc-bridge-beta1-${{ github.ref }}
+  group: instalauncher-arc-bridge-beta2-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
@@ -29,8 +29,8 @@ jobs:
           set -euo pipefail
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
-          ARCHIVE="$GITHUB_WORKSPACE/InstaLauncherARCBridge-0.1.0-beta1-actual-source.tar.gz"
-          echo "cb2fb97ffc2faaadf4ae7990d4c2c52c1a3f11bd4108b5ab2a6f89e23de8146c  $ARCHIVE" | shasum -a 256 -c -
+          ARCHIVE="$GITHUB_WORKSPACE/InstaLauncherARCBridge-0.1.0-beta2-actual-source.tar.gz"
+          echo "0ca3290e784d9f5ef3baaf3a628e1df3afb33334ebab293086eae5cd099238c5  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -53,7 +53,7 @@ jobs:
           cp "$ARCHIVE" "$GITHUB_WORKSPACE/cloud-output/"
           echo "SOURCE_COMMIT=$GITHUB_SHA RUN_URL=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           cp "$GITHUB_WORKSPACE/.github/workflows/build.yml" "$GITHUB_WORKSPACE/cloud-output/build.yml"
-          shasum -a 256 "$ARCHIVE" > "$GITHUB_WORKSPACE/cloud-output/InstaLauncherARCBridge-0.1.0-beta1-actual-source.tar.gz.sha256"
+          shasum -a 256 "$ARCHIVE" > "$GITHUB_WORKSPACE/cloud-output/InstaLauncherARCBridge-0.1.0-beta2-actual-source.tar.gz.sha256"
           cp MANIFEST.sha256 "$GITHUB_WORKSPACE/cloud-output/"
           echo "https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > "$GITHUB_WORKSPACE/cloud-output/RUN.txt"
           git -C "$GITHUB_WORKSPACE" rev-parse HEAD > "$GITHUB_WORKSPACE/cloud-output/COMMIT.txt"
@@ -119,7 +119,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: instalauncher-arc-bridge-beta1-roothide-${{ github.run_id }}
+          name: instalauncher-arc-bridge-beta2-roothide-${{ github.run_id }}
           path: cloud-output/
           if-no-files-found: warn
           retention-days: 3
