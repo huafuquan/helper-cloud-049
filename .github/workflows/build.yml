@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/InstaLauncherARCBridge-0.1.0-beta3-actual-source.tar.gz"
-          echo "49098d01956db007200257cc5a6945ee95d5422a76ad827b45f141d97baa9d32  $ARCHIVE" | shasum -a 256 -c -
+          echo "a416533388ef97398fef71ae0c594a260cdd0890fce693d79acef6aedaab737c  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
