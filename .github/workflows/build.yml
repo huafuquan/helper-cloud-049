@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-0.7.21-actual-source.tar.gz"
-          echo "3891716e5466eebcda540ca79e99e0a0ae5ccf113e75b093c03a4cbff94c1dfd  $ARCHIVE" | shasum -a 256 -c -
+          echo "26fec0090547fdf677dc05328d463c28e2d7df653decb0e9a377902bf26c78a4  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -98,6 +98,7 @@ jobs:
           python3 tests/placement718-production.py
           python3 tests/dock718-production.py
           python3 tests/restore691-production.py
+          python3 tests/freeze705.py
           export SDK THEOS CLANG="$CC"
           make clean FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS=arm64e
           make stage FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS=arm64e
