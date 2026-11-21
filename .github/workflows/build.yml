@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-0.7.29-actual-source.tar.gz"
-          echo "26ec1ddb40e56358671a553d6ecf4b068e99f66b17ca2a84231a30a62171ec87  $ARCHIVE" | shasum -a 256 -c -
+          echo "fa45e42dbe0bdbc39db82692393ef86663a40e1085180abc9838949d50023c59  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -103,9 +103,12 @@ jobs:
           python3 tests/restore691-production.py
           python3 tests/freeze729.py
           python3 tests/lifecycle729-production.py
-          if SCH729_NEGATIVE=1 python3 tests/lifecycle729-production.py > "$RUNNER_TEMP/negative729.log" 2>&1; then cat "$RUNNER_TEMP/negative729.log"; exit 1; fi
+          if SCH729_NEGATIVE=1 SCH729_TARGET=1 python3 tests/lifecycle729-production.py > "$RUNNER_TEMP/negative729.log" 2>&1; then cat "$RUNNER_TEMP/negative729.log"; exit 1; fi
           cat "$RUNNER_TEMP/negative729.log"
-          echo "PASS negative729: removing writer handoff fails complete lifecycle"
+          python3 -c 'from pathlib import Path; assert "Assertion failed:" in Path(__import__("os").environ["RUNNER_TEMP"]+"/negative729.log").read_text()'
+          if SCH729_NEGATIVE=1 SCH729_TARGET=2 python3 tests/lifecycle729-production.py > "$RUNNER_TEMP/negative729-icon.log" 2>&1; then cat "$RUNNER_TEMP/negative729-icon.log"; exit 1; fi
+          cat "$RUNNER_TEMP/negative729-icon.log"
+          echo "PASS negative729: mini and icon complete collapse lifecycle both fail without writer handoff"
           python3 tests/restore726-production.py
           python3 tests/restore727-production.py
           python3 tests/restore727-wrapper.py
