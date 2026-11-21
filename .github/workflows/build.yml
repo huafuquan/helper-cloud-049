@@ -1,15 +1,15 @@
-name: RootHide 0.7.25 avoidance cloud build
+name: RootHide 0.7.26 avoidance cloud build
 on:
   workflow_dispatch:
   push:
-    branches: [cloud0725]
+    branches: [cloud0726]
     paths:
-      - 'ScreenCoreHelper-0.7.25-actual-source.tar.gz'
+      - 'ScreenCoreHelper-0.7.26-actual-source.tar.gz'
       - '.github/workflows/build.yml'
 permissions:
   contents: read
 concurrency:
-  group: helper-0725-${{ github.ref }}
+  group: helper-0726-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
@@ -29,8 +29,8 @@ jobs:
           set -euo pipefail
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
-          ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-0.7.25-actual-source.tar.gz"
-          echo "3c1a0ab2ef0edc9ba7fa97ee395e976ff32cc94e8860f23d28f60ced58183c24  $ARCHIVE" | shasum -a 256 -c -
+          ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-0.7.26-actual-source.tar.gz"
+          echo "58a1d86344427557185e76219108c9cef5456a2df3d6db67d82bc3ef2a5aee9d  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -52,7 +52,7 @@ jobs:
           SOURCE="$PWD"
           echo "SOURCE_COMMIT=$GITHUB_SHA RUN_URL=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           cp "$GITHUB_WORKSPACE/.github/workflows/build.yml" "$GITHUB_WORKSPACE/cloud-output/build.yml"
-          shasum -a 256 "$ARCHIVE" > "$GITHUB_WORKSPACE/cloud-output/ScreenCoreHelper-0.7.25-actual-source.tar.gz.sha256"
+          shasum -a 256 "$ARCHIVE" > "$GITHUB_WORKSPACE/cloud-output/ScreenCoreHelper-0.7.26-actual-source.tar.gz.sha256"
           cp MANIFEST.sha256 "$GITHUB_WORKSPACE/cloud-output/"
           echo "https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > "$GITHUB_WORKSPACE/cloud-output/RUN.txt"
           git -C "$GITHUB_WORKSPACE" rev-parse HEAD > "$GITHUB_WORKSPACE/cloud-output/COMMIT.txt"
@@ -101,7 +101,8 @@ jobs:
           python3 tests/placement718-production.py
           python3 tests/dock718-production.py
           python3 tests/restore691-production.py
-          python3 tests/freeze725.py
+          python3 tests/freeze726.py
+          python3 tests/restore726-production.py
           export SDK THEOS CLANG="$CC"
           make clean FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS=arm64e
           make stage FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS=arm64e
@@ -119,7 +120,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: helper-0725-roothide-${{ github.run_id }}
+          name: helper-0726-roothide-${{ github.run_id }}
           path: cloud-output/
           if-no-files-found: warn
           retention-days: 3
