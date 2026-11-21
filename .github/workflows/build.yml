@@ -1,10 +1,10 @@
-name: RootHide 0.7.30 avoidance cloud build
+name: RootHide 0.7.32 avoidance cloud build
 on:
   workflow_dispatch:
   push:
-    branches: [cloud0730]
+    branches: [cloud0732]
     paths:
-      - 'ScreenCoreHelper-0.7.30-actual-source.tar.gz'
+      - 'ScreenCoreHelper-0.7.32-actual-source.tar.gz'
       - '.github/workflows/build.yml'
 permissions:
   contents: read
@@ -29,8 +29,8 @@ jobs:
           set -euo pipefail
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
-          ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-0.7.30-actual-source.tar.gz"
-          echo "584011e5bee6e5488ab38ae3eb12e021909d4c0e16b9b6d6148296949be3e47e  $ARCHIVE" | shasum -a 256 -c -
+          ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-0.7.32-actual-source.tar.gz"
+          echo "7b01d4ea7c5b3b72396990808554736261df513eff43e404ed4aaa5c1d5b3b15  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -52,7 +52,7 @@ jobs:
           SOURCE="$PWD"
           echo "SOURCE_COMMIT=$GITHUB_SHA RUN_URL=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           cp "$GITHUB_WORKSPACE/.github/workflows/build.yml" "$GITHUB_WORKSPACE/cloud-output/build.yml"
-          shasum -a 256 "$ARCHIVE" > "$GITHUB_WORKSPACE/cloud-output/ScreenCoreHelper-0.7.30-actual-source.tar.gz.sha256"
+          shasum -a 256 "$ARCHIVE" > "$GITHUB_WORKSPACE/cloud-output/ScreenCoreHelper-0.7.32-actual-source.tar.gz.sha256"
           cp MANIFEST.sha256 "$GITHUB_WORKSPACE/cloud-output/"
           echo "https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > "$GITHUB_WORKSPACE/cloud-output/RUN.txt"
           git -C "$GITHUB_WORKSPACE" rev-parse HEAD > "$GITHUB_WORKSPACE/cloud-output/COMMIT.txt"
@@ -101,7 +101,8 @@ jobs:
           python3 tests/placement718-production.py
           python3 tests/dock718-production.py
           python3 tests/restore691-production.py
-          python3 tests/freeze730.py
+          python3 tests/freeze732.py
+          python3 tests/writer732.py
           python3 tests/lifecycle730-production.py
           if SCH730_NEGATIVE=1 SCH730_TARGET=1 python3 tests/lifecycle730-production.py > "$RUNNER_TEMP/negative729.log" 2>&1; then cat "$RUNNER_TEMP/negative729.log"; exit 1; fi
           cat "$RUNNER_TEMP/negative729.log"
