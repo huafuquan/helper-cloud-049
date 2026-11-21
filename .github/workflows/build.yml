@@ -1,15 +1,15 @@
-name: RootHide 0.7.33 group transaction cloud build
+name: RootHide 0.7.34 group transaction cloud build
 on:
   workflow_dispatch:
   push:
-    branches: [cloud0733]
+    branches: [cloud0734]
     paths:
-      - 'ScreenCoreHelper-0.7.33-source.tar.gz'
+      - 'ScreenCoreHelper-0.7.34-source.tar.gz'
       - '.github/workflows/build.yml'
 permissions:
   contents: read
 concurrency:
-  group: helper-0733-${{ github.ref }}
+  group: helper-0734-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
@@ -29,8 +29,8 @@ jobs:
           set -euo pipefail
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
-          ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-0.7.33-source.tar.gz"
-          echo "de67e32848c49559a832cc9771290fe9e759c684494f2cc4b6a24f7d3b391bd4  $ARCHIVE" | shasum -a 256 -c -
+          ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-0.7.34-source.tar.gz"
+          echo "d9861065bd3b9a6052a67d19e35b4851c9ae813137bb79f13ab03e27570c70da  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -52,7 +52,7 @@ jobs:
           SOURCE="$PWD"
           echo "SOURCE_COMMIT=$GITHUB_SHA RUN_URL=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           cp "$GITHUB_WORKSPACE/.github/workflows/build.yml" "$GITHUB_WORKSPACE/cloud-output/build.yml"
-          shasum -a 256 "$ARCHIVE" > "$GITHUB_WORKSPACE/cloud-output/ScreenCoreHelper-0.7.33-source.tar.gz.sha256"
+          shasum -a 256 "$ARCHIVE" > "$GITHUB_WORKSPACE/cloud-output/ScreenCoreHelper-0.7.34-source.tar.gz.sha256"
           cp MANIFEST.sha256 "$GITHUB_WORKSPACE/cloud-output/"
           echo "https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > "$GITHUB_WORKSPACE/cloud-output/RUN.txt"
           git -C "$GITHUB_WORKSPACE" rev-parse HEAD > "$GITHUB_WORKSPACE/cloud-output/COMMIT.txt"
@@ -93,6 +93,7 @@ jobs:
           cd "$SOURCE"
           xcrun clang++ -std=c++17 -Wall -Wextra -Werror -I. tests/edge733.cpp -o "$RUNNER_TEMP/edge733"
           "$RUNNER_TEMP/edge733"
+          python3 tests/animation734-production.py
           python3 tests/runtime733-production.py
           python3 tests/terminal733-production.py
           python3 tests/edge733-contract.py
@@ -130,7 +131,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: helper-0733-roothide-${{ github.run_id }}
+          name: helper-0734-roothide-${{ github.run_id }}
           path: cloud-output/
           if-no-files-found: warn
           retention-days: 3
