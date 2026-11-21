@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-0.7.37-source.tar.gz"
-          echo "4b0e52225a37935b515c25414f01bce51a21cfb8feb35d665e1e88182393939a  $ARCHIVE" | shasum -a 256 -c -
+          echo "be98fae398364a91dd64349821abec469641f679285deca6ce7c6d0558d97bf7  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -93,6 +93,8 @@ jobs:
           cd "$SOURCE"
           xcrun clang++ -std=c++17 -Wall -Wextra -Werror -I. tests/edge733.cpp -o "$RUNNER_TEMP/edge733"
           "$RUNNER_TEMP/edge733"
+          SDK="$SDK" THEOS="$THEOS" CLANG="$CC" sh ./validate.sh
+          python3 tests/group737-production.py
           python3 tests/animation734-production.py
           python3 tests/runtime733-production.py
           python3 tests/terminal733-production.py
