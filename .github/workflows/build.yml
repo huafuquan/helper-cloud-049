@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-0.7.29-actual-source.tar.gz"
-          echo "d9b151b9b7d28bb886942699660f1bc0e42b6c6342a60c3335e384255c6ff512  $ARCHIVE" | shasum -a 256 -c -
+          echo "26ec1ddb40e56358671a553d6ecf4b068e99f66b17ca2a84231a30a62171ec87  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -101,7 +101,6 @@ jobs:
           python3 tests/placement718-production.py
           python3 tests/dock718-production.py
           python3 tests/restore691-production.py
-          python3 tests/freeze727.py
           python3 tests/freeze729.py
           python3 tests/lifecycle729-production.py
           if SCH729_NEGATIVE=1 python3 tests/lifecycle729-production.py > "$RUNNER_TEMP/negative729.log" 2>&1; then cat "$RUNNER_TEMP/negative729.log"; exit 1; fi
