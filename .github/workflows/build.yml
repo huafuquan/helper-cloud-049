@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-0.7.30-actual-source.tar.gz"
-          echo "fa276aa5a6cd22d6b82c40eb78c6cf2ef2d1025ffc37f1b4f9473d6f706db3a3  $ARCHIVE" | shasum -a 256 -c -
+          echo "39ac3d3b2680685cb63faa3b10f2816a0c3f4a4d4b69f36e436cbfca68c99b5f  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -101,12 +101,12 @@ jobs:
           python3 tests/placement718-production.py
           python3 tests/dock718-production.py
           python3 tests/restore691-production.py
-          python3 tests/freeze729.py
-          python3 tests/lifecycle729-production.py
-          if SCH730_NEGATIVE=1 SCH730_TARGET=1 python3 tests/lifecycle729-production.py > "$RUNNER_TEMP/negative729.log" 2>&1; then cat "$RUNNER_TEMP/negative729.log"; exit 1; fi
+          python3 tests/freeze730.py
+          python3 tests/lifecycle730-production.py
+          if SCH730_NEGATIVE=1 SCH730_TARGET=1 python3 tests/lifecycle730-production.py > "$RUNNER_TEMP/negative729.log" 2>&1; then cat "$RUNNER_TEMP/negative729.log"; exit 1; fi
           cat "$RUNNER_TEMP/negative729.log"
           python3 -c 'from pathlib import Path; assert "Assertion failed:" in Path(__import__("os").environ["RUNNER_TEMP"]+"/negative729.log").read_text()'
-          if SCH730_NEGATIVE=1 SCH730_TARGET=2 python3 tests/lifecycle729-production.py > "$RUNNER_TEMP/negative729-icon.log" 2>&1; then cat "$RUNNER_TEMP/negative729-icon.log"; exit 1; fi
+          if SCH730_NEGATIVE=1 SCH730_TARGET=2 python3 tests/lifecycle730-production.py > "$RUNNER_TEMP/negative729-icon.log" 2>&1; then cat "$RUNNER_TEMP/negative729-icon.log"; exit 1; fi
           cat "$RUNNER_TEMP/negative729-icon.log"
           echo "PASS negative729: mini and icon complete collapse lifecycle both fail with old frame lease"
           python3 tests/restore726-production.py
