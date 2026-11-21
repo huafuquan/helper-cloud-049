@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-0.7.35-source.tar.gz"
-          echo "0fd24305c2aa31f73b445090546963c78d7ccfa492672729c9f8eacf72f8fd8b  $ARCHIVE" | shasum -a 256 -c -
+          echo "7b4633b439a658d213dd0e1c481cd4a9049476dfa24de2d9264483f04d72322f  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -96,6 +96,7 @@ jobs:
           python3 tests/animation734-production.py
           python3 tests/runtime733-production.py
           python3 tests/terminal733-production.py
+          python3 tests/default735.py
           python3 tests/edge733-contract.py
           HOST_CXX="$CXX" python3 tests/suite.py
           python3 tests/topspacing601-production.py
