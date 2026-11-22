@@ -1,15 +1,15 @@
-name: RootHide 0.7.36 group transaction cloud build
+name: RootHide 0.7.44 optional Dock clearance cloud build
 on:
   workflow_dispatch:
   push:
-    branches: [cloud0736]
+    branches: [cloud0744]
     paths:
-      - 'ScreenCoreHelper-0.7.36-source.tar.gz'
+      - 'ScreenCoreHelper-0.7.44-source.tar.gz'
       - '.github/workflows/build.yml'
 permissions:
   contents: read
 concurrency:
-  group: helper-0736-${{ github.ref }}
+  group: helper-0744-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
@@ -29,8 +29,8 @@ jobs:
           set -euo pipefail
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
-          ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-0.7.36-source.tar.gz"
-          echo "07f1f8c669cc7d18559e350e10193e2a7c270543fdd634df4402e0c1986d0b0f  $ARCHIVE" | shasum -a 256 -c -
+          ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-0.7.44-source.tar.gz"
+          echo "8fca14644018916f766a54a60acff49a6f7c76218f14b3107121e66cf01b6b28  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -52,7 +52,7 @@ jobs:
           SOURCE="$PWD"
           echo "SOURCE_COMMIT=$GITHUB_SHA RUN_URL=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           cp "$GITHUB_WORKSPACE/.github/workflows/build.yml" "$GITHUB_WORKSPACE/cloud-output/build.yml"
-          shasum -a 256 "$ARCHIVE" > "$GITHUB_WORKSPACE/cloud-output/ScreenCoreHelper-0.7.36-source.tar.gz.sha256"
+          shasum -a 256 "$ARCHIVE" > "$GITHUB_WORKSPACE/cloud-output/ScreenCoreHelper-0.7.44-source.tar.gz.sha256"
           cp MANIFEST.sha256 "$GITHUB_WORKSPACE/cloud-output/"
           echo "https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > "$GITHUB_WORKSPACE/cloud-output/RUN.txt"
           git -C "$GITHUB_WORKSPACE" rev-parse HEAD > "$GITHUB_WORKSPACE/cloud-output/COMMIT.txt"
@@ -95,6 +95,8 @@ jobs:
           "$RUNNER_TEMP/edge733"
           python3 tests/animation734-production.py
           python3 tests/runtime733-production.py
+          python3 tests/restore691-production.py
+          python3 tests/admission744-production.py
           python3 tests/terminal733-production.py
           python3 tests/zero736-production.py
           python3 tests/default735.py
@@ -133,7 +135,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: helper-0736-roothide-${{ github.run_id }}
+          name: helper-0744-roothide-${{ github.run_id }}
           path: cloud-output/
           if-no-files-found: warn
           retention-days: 3
