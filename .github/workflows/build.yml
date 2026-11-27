@@ -117,6 +117,12 @@ jobs:
           printf '#import <Foundation/Foundation.h>\n#include <IOKit/IOKitLib.h>\nint main(){return 0;}\n' > "$RUNNER_TEMP/iokit-probe.mm"
           "$CXX" -arch arm64e -isysroot "$SDK" -miphoneos-version-min=15.0 \
             -fmodules -Werror -fsyntax-only -I"$THEOS/vendor/include" "$RUNNER_TEMP/iokit-probe.mm"
+          # Avoid /usr/bin/swiftc shim: Theos derives Swift library paths from
+          # the compiler's directory, not xcrun. Match SDK and compiler resources.
+          export SWIFTBINPATH="$(dirname "$(xcrun --find swiftc)")"
+          "$SWIFTBINPATH/swiftc" --version
+          test -f "$SWIFTBINPATH/../lib/swift/iphoneos/libswiftUIKit.tbd"
+          xcrun nm "$SWIFTBINPATH/../lib/swift/iphoneos/libswiftUIKit.tbd" || true
           export SDK THEOS CLANG="$CC"
           make clean FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS=arm64e SYSROOT="$SDK"
           make -j1 all FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS=arm64e SYSROOT="$SDK"
