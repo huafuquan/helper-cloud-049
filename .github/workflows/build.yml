@@ -95,20 +95,28 @@ jobs:
           python3 tests/stheno759-gesture-regression.py
           python3 tests/stheno754-arc.py
           python3 tests/stheno754-arc-events.py
-          # Legacy vendor IOKit includes Darwin modules inside extern C.
-          # Pre-import them at file scope in the same vendor headers, before linkage.
+          # Legacy IOKit headers import Darwin Clang modules inside C linkage.
+          # Use C++ linkage only for system includes, even under an outer IOKit
+          # extern C. Keep vendor API declarations and all application bytes intact.
           python3 - <<'PYV'
           from pathlib import Path
-          root=Path('.').resolve()
           import os
           inc=Path(os.environ['THEOS'])/'vendor/include/IOKit'
-          fixes={'IOReturn.h':['mach/error.h'],'IOTypes.h':['device/device_types.h'],'OSMessageNotification.h':['mach/mach_types.h','device/device_types.h']}
+          fixes={'IOReturn.h':['mach/error.h'],'IOTypes.h':['device/device_types.h'],'OSMessageNotification.h':['mach/mach_types.h','device/device_types.h','IOKit/IOReturn.h']}
           for name,headers in fixes.items():
               p=inc/name
-              assert p.exists(),p
-              p.write_text(''.join('#include <'+h+'>\n' for h in headers)+p.read_text())
-          print('Legacy IOKit vendor import order fixed; application source untouched')
+              text=p.read_text()
+              for h in headers:
+                  old='#include <'+h+'>'
+                  assert text.count(old)==1,(p,h)
+                  text=text.replace(old,'#ifdef __cplusplus\nextern "C++" {\n#endif\n'+old+'\n#ifdef __cplusplus\n}\n#endif')
+              p.write_text(text)
+              print('IOKit linkage repair:',name)
           PYV
+          # Objective-C++ probe reproduces the failed battery-provider include path.
+          printf '#import <Foundation/Foundation.h>\n#include <IOKit/IOKitLib.h>\nint main(){return 0;}\n' > "$RUNNER_TEMP/iokit-probe.mm"
+          "$CXX" -arch arm64e -isysroot "$SDK" -miphoneos-version-min=15.0 \
+            -fmodules -Werror -fsyntax-only -I"$THEOS/vendor/include" "$RUNNER_TEMP/iokit-probe.mm"
           export SDK THEOS CLANG="$CC"
           make clean FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS=arm64e SYSROOT="$SDK"
           make -j1 all FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS=arm64e SYSROOT="$SDK"
