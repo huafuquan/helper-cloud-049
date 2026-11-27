@@ -2,7 +2,7 @@ name: RootHide 0.7.51 stheno15 completion boundary cloud build
 on:
   workflow_dispatch:
   push:
-    branches: [s15-tools2]
+    branches: [s15-tools3]
     paths:
       - 'ScreenCoreHelper-stheno15-source.tar.gz'
       - '.github/workflows/build.yml'
@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "8ba750cd5dd80a801139d3bfed7d0c4d0bd6122ccf6822243c4396356bb161e3  $ARCHIVE" | shasum -a 256 -c -
+          echo "5537f871faa371c24bd99e129ebba87910f33bec2e62fbaf3c3712da18dc9a4f  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
