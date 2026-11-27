@@ -71,6 +71,7 @@ jobs:
           # SwiftUI textual interfaces must match the runner's selected Swift compiler.
           # Keep patched private frameworks, use selected Xcode's public SDK modules.
           NATIVE_SDK="$(xcrun --sdk iphoneos --show-sdk-path)"
+          rm -rf "$SDK/System/Library/Frameworks" "$SDK/usr"
           ditto "$NATIVE_SDK/System/Library/Frameworks" "$SDK/System/Library/Frameworks"
           ditto "$NATIVE_SDK/usr" "$SDK/usr"
           ditto "$NATIVE_SDK/SDKSettings.json" "$SDK/SDKSettings.json"
