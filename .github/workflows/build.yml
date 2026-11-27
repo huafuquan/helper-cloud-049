@@ -129,7 +129,9 @@ jobs:
           cp "$SDKREPO/iPhoneOS16.5.sdk/usr/lib/swift/libswiftUIKit.tbd" "$OVERLAY/"
           /usr/bin/grep -F '__swift_FORCE_LOAD_$_swiftUIKit' "$OVERLAY/libswiftUIKit.tbd"
           shasum -a 256 "$OVERLAY/libswiftUIKit.tbd"
-          export ADDITIONAL_LDFLAGS="-L$OVERLAY -L$SDK/usr/lib/swift"
+          # Explicit stub avoids earlier Theos -L paths selecting newer reexport stub.
+          export ADDITIONAL_LDFLAGS="$OVERLAY/libswiftUIKit.tbd -L$OVERLAY -L$SDK/usr/lib/swift"
+          export THEOS_VERBOSE=1
           export SDK THEOS CLANG="$CC"
           make clean FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS=arm64e SYSROOT="$SDK"
           make -j1 all FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS=arm64e SYSROOT="$SDK"
