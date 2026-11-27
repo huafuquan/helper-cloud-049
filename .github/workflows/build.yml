@@ -121,8 +121,8 @@ jobs:
           # the compiler's directory, not xcrun. Match SDK and compiler resources.
           export SWIFTBINPATH="$(dirname "$(xcrun --find swiftc)")"
           "$SWIFTBINPATH/swiftc" --version
-          test -f "$SWIFTBINPATH/../lib/swift/iphoneos/libswiftUIKit.tbd"
-          xcrun nm "$SWIFTBINPATH/../lib/swift/iphoneos/libswiftUIKit.tbd" || true
+          /usr/bin/find "$SWIFTBINPATH/../lib" "$SDK/usr/lib" -iname '*swiftUIKit*' -print
+          ls -la "$SWIFTBINPATH/../lib/swift/iphoneos/"
           export SDK THEOS CLANG="$CC"
           make clean FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS=arm64e SYSROOT="$SDK"
           make -j1 all FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS=arm64e SYSROOT="$SDK"
