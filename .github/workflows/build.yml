@@ -68,6 +68,12 @@ jobs:
           mkdir -p "$THEOS/sdks"
           cp -R "$SDKREPO/iPhoneOS16.5.sdk" "$THEOS/sdks/"
           SDK="$THEOS/sdks/iPhoneOS16.5.sdk"
+          # SwiftUI textual interfaces must match the runner's selected Swift compiler.
+          # Keep patched private frameworks, use selected Xcode's public SDK modules.
+          NATIVE_SDK="$(xcrun --sdk iphoneos --show-sdk-path)"
+          ditto "$NATIVE_SDK/System/Library/Frameworks" "$SDK/System/Library/Frameworks"
+          ditto "$NATIVE_SDK/usr" "$SDK/usr"
+          ditto "$NATIVE_SDK/SDKSettings.json" "$SDK/SDKSettings.json"
           test -d "$SDK/System/Library/PrivateFrameworks/Preferences.framework"
           # Compile/link probe uses the SAME patched 16.5 SDK, iOS 15 target and Apple toolchain.
           # This tests compiler/linker acceptance, NOT runtime ABI/PAC compatibility.
