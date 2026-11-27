@@ -89,11 +89,11 @@ jobs:
           python3 tests/stheno754-arc.py
           python3 tests/stheno754-arc-events.py
           export SDK THEOS CLANG="$CC"
-          make clean FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS=arm64e
-          make -j1 all FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS=arm64e
+          make clean FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS=arm64e SYSROOT="$SDK"
+          make -j1 all FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS=arm64e SYSROOT="$SDK"
           python3 tools/check-build.py
-          make stage FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS=arm64e
-          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS=arm64e
+          make stage FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS=arm64e SYSROOT="$SDK"
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS=arm64e SYSROOT="$SDK"
           python3 tools/sign-deb.py packages/*.deb
           python3 tools/normalize-deb-owner.py packages/*.deb
           mkdir "$RUNNER_TEMP/reextract"
