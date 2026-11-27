@@ -123,6 +123,10 @@ jobs:
           "$SWIFTBINPATH/swiftc" --version
           /usr/bin/find "$SWIFTBINPATH/../lib" "$SDK/usr/lib" -iname '*swiftUIKit*' -print
           ls -la "$SWIFTBINPATH/../lib/swift/iphoneos/"
+          # Modern SDK stores UIKit overlay stubs in SDK/usr/lib/swift.
+          # The pinned Theos only searches toolchain Swift dirs and host /usr/lib/swift.
+          /usr/bin/grep '__swift_FORCE_LOAD_\$_swiftUIKit' "$SDK/usr/lib/swift/libswiftUIKit.tbd"
+          export ADDITIONAL_LDFLAGS="-L$SDK/usr/lib/swift"
           export SDK THEOS CLANG="$CC"
           make clean FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS=arm64e SYSROOT="$SDK"
           make -j1 all FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS=arm64e SYSROOT="$SDK"
