@@ -135,7 +135,7 @@ jobs:
           codesign --verify --strict --verbose=4 "$BIN" 2>&1 | tee "$GITHUB_WORKSPACE/cloud-output/VERIFY.txt"
           xcrun lipo -info "$BIN" | tee -a "$GITHUB_WORKSPACE/cloud-output/VERIFY.txt"
           dpkg-deb -e packages/*.deb "$RUNNER_TEMP/reextract/DEBIAN"
-          dpkg-deb -b "$RUNNER_TEMP/reextract" "$GITHUB_WORKSPACE/cloud-output/observer.deb"
+          dpkg-deb --root-owner-group -b "$RUNNER_TEMP/reextract" "$GITHUB_WORKSPACE/cloud-output/observer.deb"
           shasum -a 256 -c MANIFEST.sha256
           tar -czf "$GITHUB_WORKSPACE/cloud-output/actual-cloud-built-source.tar.gz" --exclude=.theos --exclude=packages -C "$WORK" source
           cd "$GITHUB_WORKSPACE/cloud-output"
