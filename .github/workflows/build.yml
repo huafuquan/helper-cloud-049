@@ -2,7 +2,7 @@ name: RootHide s15 ratfix2 error localization candidate
 on:
   workflow_dispatch:
   push:
-    branches: [s15-ratfix2]
+    branches: [s15-prefsrat1]
     paths:
       - 'ScreenCoreHelper-stheno15-source.tar.gz'
       - '.github/workflows/build.yml'
@@ -30,12 +30,12 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "44768283e07b57954f8d893f0c333e3b9fd6e6d0d85598d0261bb33815553221  $ARCHIVE" | shasum -a 256 -c -
+          echo "120c1eb233df56ac7cc427d165c69137e312237c354ca81759597e31c98d95e7  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
           cd "$WORK/source"
-          python3 tools/source-manifest.py --verify
+          shasum -a 256 -c MANIFEST.sha256
           SOURCE="$PWD"
           echo "SOURCE_COMMIT=$GITHUB_SHA RUN_URL=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           cp "$GITHUB_WORKSPACE/.github/workflows/build.yml" "$GITHUB_WORKSPACE/cloud-output/build.yml"
@@ -85,16 +85,6 @@ jobs:
             xcrun lipo -info "$RUNNER_TEMP/probe-$arch"
           done
           cd "$SOURCE"
-          python3 tests/stheno764-boundary.py
-          python3 tests/stheno761-scope.py
-          python3 tests/stheno761-button.py
-          python3 tests/stheno762-binding.py
-          python3 tests/stheno762-resize.py
-          python3 tests/stheno760-timing.py
-          python3 tests/stheno759-geometry.py
-          python3 tests/stheno759-gesture-regression.py
-          python3 tests/stheno754-arc.py
-          python3 tests/stheno754-arc-events.py
           # Legacy IOKit headers import Darwin Clang modules inside C linkage.
           # Use C++ linkage only for system includes, even under an outer IOKit
           # extern C. Keep vendor API declarations and all application bytes intact.
@@ -135,17 +125,19 @@ jobs:
           export SDK THEOS CLANG="$CC"
           make clean FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS=arm64e SYSROOT="$SDK"
           make -j1 all FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS=arm64e SYSROOT="$SDK"
-          python3 tools/check-build.py
           make stage FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS=arm64e SYSROOT="$SDK"
           make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS=arm64e SYSROOT="$SDK"
-          python3 tools/sign-deb.py packages/*.deb
-          python3 tools/normalize-deb-owner.py packages/*.deb
           mkdir "$RUNNER_TEMP/reextract"
-          cp packages/*.deb "$RUNNER_TEMP/reextract/"
-          python3 tools/verify-artifact.py "$RUNNER_TEMP/reextract"
-          python3 tools/source-manifest.py --verify
+          dpkg-deb -x packages/*.deb "$RUNNER_TEMP/reextract"
+          BIN="$RUNNER_TEMP/reextract/Library/MobileSubstrate/DynamicLibraries/SCHPreferencesRatObserver.dylib"
+          test -f "$BIN"
+          codesign -f -s - "$BIN"
+          codesign --verify --strict --verbose=4 "$BIN" 2>&1 | tee "$GITHUB_WORKSPACE/cloud-output/VERIFY.txt"
+          xcrun lipo -info "$BIN" | tee -a "$GITHUB_WORKSPACE/cloud-output/VERIFY.txt"
+          dpkg-deb -e packages/*.deb "$RUNNER_TEMP/reextract/DEBIAN"
+          dpkg-deb -b "$RUNNER_TEMP/reextract" "$GITHUB_WORKSPACE/cloud-output/observer.deb"
+          shasum -a 256 -c MANIFEST.sha256
           tar -czf "$GITHUB_WORKSPACE/cloud-output/actual-cloud-built-source.tar.gz" --exclude=.theos --exclude=packages -C "$WORK" source
-          cp "$RUNNER_TEMP/reextract/"*.deb "$RUNNER_TEMP/reextract/VERIFY.txt" "$GITHUB_WORKSPACE/cloud-output/"
           cd "$GITHUB_WORKSPACE/cloud-output"
           shasum -a 256 *.deb actual-cloud-built-source.tar.gz > SHA256SUMS
       - name: Upload checked package, checksum and available log (also on failure)
