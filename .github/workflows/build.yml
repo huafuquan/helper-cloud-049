@@ -1,8 +1,8 @@
-name: RootHide s15 restart1 verified tools2 rollback
+name: RootHide s15 restart3 cold-start selection restore
 on:
   workflow_dispatch:
   push:
-    branches: [s15-restart1]
+    branches: [s15-restart3]
     paths:
       - 'ScreenCoreHelper-stheno15-source.tar.gz'
       - '.github/workflows/build.yml'
@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "6da7f725b3ce992cc640b47ffb1b6ad3bae0de190c6553d9eb8afe2f83883263  $ARCHIVE" | shasum -a 256 -c -
+          echo "4dd66582548eb32aa358505f96815524817c479a4da5cda8be74bc49a193639d  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
