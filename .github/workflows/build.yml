@@ -1,8 +1,8 @@
-name: RootHide s15 ratfix2 error localization candidate
+name: RootHide Preferences RAT observer 0.0.2 dependency repair
 on:
   workflow_dispatch:
   push:
-    branches: [s15-prefsrat1]
+    branches: [s15-prefsrat2]
     paths:
       - 'ScreenCoreHelper-stheno15-source.tar.gz'
       - '.github/workflows/build.yml'
@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "120c1eb233df56ac7cc427d165c69137e312237c354ca81759597e31c98d95e7  $ARCHIVE" | shasum -a 256 -c -
+          echo "3cf9fdb2770483bee1b06dfe914d90f5877c4f2d73ce4105ea9bc923c52c9bf8  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -58,6 +58,7 @@ jobs:
           git -C "$THEOS" submodule update --init --recursive
           git -C "$THEOS" submodule status --recursive
           test -f "$THEOS/vendor/mod/roothide/package/deb.mk"
+          cat "$THEOS/vendor/mod/roothide/package/deb.mk"
           SDKREPO="$RUNNER_TEMP/theos-sdks"
           git init "$SDKREPO"
           git -C "$SDKREPO" remote add origin https://github.com/theos/sdks.git
@@ -134,8 +135,11 @@ jobs:
           codesign -f -s - "$BIN"
           codesign --verify --strict --verbose=4 "$BIN" 2>&1 | tee "$GITHUB_WORKSPACE/cloud-output/VERIFY.txt"
           xcrun lipo -info "$BIN" | tee -a "$GITHUB_WORKSPACE/cloud-output/VERIFY.txt"
+          xcrun otool -L "$BIN" | tee "$GITHUB_WORKSPACE/cloud-output/DYLIB-LOADS.txt"
           dpkg-deb -e packages/*.deb "$RUNNER_TEMP/reextract/DEBIAN"
           dpkg-deb --root-owner-group -b "$RUNNER_TEMP/reextract" "$GITHUB_WORKSPACE/cloud-output/observer.deb"
+          dpkg-deb -f "$GITHUB_WORKSPACE/cloud-output/observer.deb" | tee "$GITHUB_WORKSPACE/cloud-output/CONTROL.txt"
+          dpkg-deb -c "$GITHUB_WORKSPACE/cloud-output/observer.deb" | tee "$GITHUB_WORKSPACE/cloud-output/CONTENTS.txt"
           shasum -a 256 -c MANIFEST.sha256
           tar -czf "$GITHUB_WORKSPACE/cloud-output/actual-cloud-built-source.tar.gz" --exclude=.theos --exclude=packages -C "$WORK" source
           cd "$GITHUB_WORKSPACE/cloud-output"
