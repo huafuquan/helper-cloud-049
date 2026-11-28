@@ -1,8 +1,8 @@
-name: RootHide s15 diag2 passive network evidence
+name: RootHide s15 ratfix1 maximum rate candidate
 on:
   workflow_dispatch:
   push:
-    branches: [s15-diag2]
+    branches: [s15-ratfix1]
     paths:
       - 'ScreenCoreHelper-stheno15-source.tar.gz'
       - '.github/workflows/build.yml'
@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "6220110a1cd0d9b34c8614d84a9789ae47c2452c83193ec636fa0a7050bda9db  $ARCHIVE" | shasum -a 256 -c -
+          echo "2675733e1ad76ec55abedb4f8dfc92636f0a4b2ac3443a838d1adf9160787f37  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
