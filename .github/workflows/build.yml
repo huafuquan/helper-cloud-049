@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "f782271e78bbcdd71a36cc2d410a53fd1f9e1c2ed634fa195b650418695023a3  $ARCHIVE" | shasum -a 256 -c -
+          echo "c58e9f2f0ea6446af76805f783e09e17d56bcdb90293955b1d4fb8226e94fcee  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
