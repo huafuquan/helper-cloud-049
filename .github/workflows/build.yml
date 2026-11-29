@@ -1,8 +1,8 @@
-name: RootHide s15 drawer4 selectable fast native zones
+name: RootHide s15 d4fix default compact capsules
 on:
   workflow_dispatch:
   push:
-    branches: [s15-drawer4]
+    branches: [s15-drawer9-d4fix]
     paths:
       - 'ScreenCoreHelper-stheno15-source.tar.gz'
       - '.github/workflows/build.yml'
@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "56ed4a62c22400bc1e837d3440ab216f0950b233560b375256da4be61935aee1  $ARCHIVE" | shasum -a 256 -c -
+          echo "71962f74cc8b1c5c10851050e32b727e2075928d1055e26dfe75147bbd18de83  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -85,6 +85,7 @@ jobs:
             xcrun lipo -info "$RUNNER_TEMP/probe-$arch"
           done
           cd "$SOURCE"
+          python3 tests/d4fix-policy.py
           python3 tests/drawer4-subsets.py
           python3 tests/drawer2-fixes.py
           python3 tests/drawer-zones.py
