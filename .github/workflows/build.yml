@@ -1,8 +1,8 @@
-name: RootHide s15 restart3 cold-start selection restore
+name: RootHide restart3 independent spatial pages4
 on:
   workflow_dispatch:
   push:
-    branches: [s15-restart3]
+    branches: [s15-restart3-independent-pages4]
     paths:
       - 'ScreenCoreHelper-stheno15-source.tar.gz'
       - '.github/workflows/build.yml'
@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "ad10186929732bfd2c89ac4ccf072b1cbeb697a123c5963a2b1c1e2a10ea0679  $ARCHIVE" | shasum -a 256 -c -
+          echo "930b9ccc7639ddb4b6941afbe8fb004530e878cf309c39dadf606139cf8cfe10  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -85,6 +85,10 @@ jobs:
             xcrun lipo -info "$RUNNER_TEMP/probe-$arch"
           done
           cd "$SOURCE"
+          python3 tests/independent-pages1.py
+          python3 tests/independent-pages2.py
+          python3 tests/independent-pages3.py
+          python3 tests/independent-pages4.py
           python3 tests/stheno764-boundary.py
           python3 tests/stheno761-scope.py
           python3 tests/stheno761-button.py
