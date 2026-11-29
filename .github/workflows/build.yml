@@ -1,8 +1,8 @@
-name: RootHide s15 drawer10 compact controls and fixed-center indicators
+name: RootHide s15 drawer11 p3 exterior indicators and whole-zone composite slides
 on:
   workflow_dispatch:
   push:
-    branches: [s15-drawer10]
+    branches: [s15-drawer11]
     paths:
       - 'ScreenCoreHelper-stheno15-source.tar.gz'
       - '.github/workflows/build.yml'
@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "f2b048cab5d3b0886a7b2931890ebf6511865ea5365d6c546503777d60d9daa6  $ARCHIVE" | shasum -a 256 -c -
+          echo "9ea35818bbaa4f45d4125bd117df1b491b9d52fc63e149a8258ecdcae1377f57  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -85,6 +85,8 @@ jobs:
             xcrun lipo -info "$RUNNER_TEMP/probe-$arch"
           done
           cd "$SOURCE"
+          python3 tests/drawer11-policy.py
+          python3 tests/drawer11-transition.py
           python3 tests/drawer10-policy.py
           python3 tests/drawer10-renderer.py
           "$CXX" -isysroot "$(xcrun --sdk macosx --show-sdk-path)" -std=c++17 tests/drawer10-geometry.cpp -o "$RUNNER_TEMP/drawer10-geometry"
