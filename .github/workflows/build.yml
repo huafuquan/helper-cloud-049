@@ -1,8 +1,8 @@
-name: RootHide restart3 independent live pages3
+name: RootHide p3 d4 animation 0001
 on:
   workflow_dispatch:
   push:
-    branches: [s15-restart3-independent-pages3]
+    branches: [s15-pages3-d4-animation-0001]
     paths:
       - 'ScreenCoreHelper-stheno15-source.tar.gz'
       - '.github/workflows/build.yml'
@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "6fca21305e50123fc8ca2cc98d51f7e54882ee2f55e9fd17cb2f31164f1ae6e3  $ARCHIVE" | shasum -a 256 -c -
+          echo "8db6647b6d27d9c31c8417615cd494153a7ec4514ea834860212028b86576be3  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -88,6 +88,7 @@ jobs:
           python3 tests/independent-pages1.py
           python3 tests/independent-pages2.py
           python3 tests/independent-pages3.py
+          python3 tests/pages3-d4-animation.py
           python3 tests/stheno764-boundary.py
           python3 tests/stheno761-scope.py
           python3 tests/stheno761-button.py
