@@ -1,8 +1,8 @@
-name: RootHide s15 d4fix default compact capsules
+name: RootHide s15 drawer10 compact controls and fixed-center indicators
 on:
   workflow_dispatch:
   push:
-    branches: [s15-drawer9-d4fix]
+    branches: [s15-drawer10]
     paths:
       - 'ScreenCoreHelper-stheno15-source.tar.gz'
       - '.github/workflows/build.yml'
@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "966c901e232ca9b758f1136a2125e491af2446ba2d17351aa30f674056e61301  $ARCHIVE" | shasum -a 256 -c -
+          echo "ee4bff1e51878e783913e47d6bf68b0a8fa7b4d4f64a160ade2f0e82b2f62e16  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -85,6 +85,9 @@ jobs:
             xcrun lipo -info "$RUNNER_TEMP/probe-$arch"
           done
           cd "$SOURCE"
+          python3 tests/drawer10-policy.py
+          "$CXX" -std=c++17 tests/drawer10-geometry.cpp -o "$RUNNER_TEMP/drawer10-geometry"
+          "$RUNNER_TEMP/drawer10-geometry"
           python3 tests/d4fix-policy.py
           python3 tests/drawer4-subsets.py
           python3 tests/drawer2-fixes.py
