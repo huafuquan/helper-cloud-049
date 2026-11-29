@@ -1,8 +1,8 @@
-name: RootHide s15 drawer2 four continuous zones
+name: RootHide s15 drawer5 rollback two zones eight native rows
 on:
   workflow_dispatch:
   push:
-    branches: [s15-drawer2]
+    branches: [s15-drawer5]
     paths:
       - 'ScreenCoreHelper-stheno15-source.tar.gz'
       - '.github/workflows/build.yml'
@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "b4dcc08cdef6cf694b6b700e85fa32218f1e16efebc0c93f05c2a520ddb915f0  $ARCHIVE" | shasum -a 256 -c -
+          echo "b7aca234131a24841c6a63e9b7a8ac0362ce6371aaa5cd41029433b977a61248  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -85,8 +85,7 @@ jobs:
             xcrun lipo -info "$RUNNER_TEMP/probe-$arch"
           done
           cd "$SOURCE"
-          python3 tests/drawer2-fixes.py
-          python3 tests/drawer-zones.py
+          python3 tests/drawer5.py
           python3 tests/restart3-coldstart.py
           python3 tests/stheno764-boundary.py
           python3 tests/stheno761-scope.py
