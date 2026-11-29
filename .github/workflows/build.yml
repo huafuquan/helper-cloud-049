@@ -1,8 +1,8 @@
-name: RootHide restart3 independent live pages3
+name: RootHide pages5background1 post-mount material candidate
 on:
   workflow_dispatch:
   push:
-    branches: [s15-restart3-independent-pages3]
+    branches: [s15-pages5background-0001]
     paths:
       - 'ScreenCoreHelper-stheno15-source.tar.gz'
       - '.github/workflows/build.yml'
@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "6fca21305e50123fc8ca2cc98d51f7e54882ee2f55e9fd17cb2f31164f1ae6e3  $ARCHIVE" | shasum -a 256 -c -
+          echo "3487bc2e413e583004cfae2b2bcd7ecd4c001ad07753b19030af052dcc5aeec1  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
