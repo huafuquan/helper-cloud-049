@@ -1,8 +1,8 @@
-name: RootHide s15 drawer1 four continuous zones
+name: RootHide s15 drawer2 four continuous zones
 on:
   workflow_dispatch:
   push:
-    branches: [s15-drawer1]
+    branches: [s15-drawer2]
     paths:
       - 'ScreenCoreHelper-stheno15-source.tar.gz'
       - '.github/workflows/build.yml'
@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "c4dc51bafa2f2116c8265408f3dfa977f655c5934ce43125d151619e46f7f49d  $ARCHIVE" | shasum -a 256 -c -
+          echo "d60846a97790e5ae7e233823bacac376679f6306549395af281e3728a58ddec6  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -85,6 +85,7 @@ jobs:
             xcrun lipo -info "$RUNNER_TEMP/probe-$arch"
           done
           cd "$SOURCE"
+          python3 tests/drawer2-fixes.py
           python3 tests/drawer-zones.py
           python3 tests/restart3-coldstart.py
           python3 tests/stheno764-boundary.py
