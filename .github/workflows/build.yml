@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 35
     env:
       THEOS: ${{ github.workspace }}/.roothide-theos
@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "79f731d96ec18ca6f6511d10efd6db4df67bbd43a79babb4c48a429f09f08395  $ARCHIVE" | shasum -a 256 -c -
+          echo "2506baf8c8131e802bf6273d267cf9afb82701dc17865e834e6b9f7c84f3b384  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
