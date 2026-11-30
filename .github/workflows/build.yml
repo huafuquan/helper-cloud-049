@@ -2,7 +2,7 @@ name: RootHide 0.7.51 stheno15 completion boundary cloud build
 on:
   workflow_dispatch:
   push:
-    branches: [s15-drawer29]
+    branches: [s15-drawer30]
     paths:
       - 'ScreenCoreHelper-stheno15-source.tar.gz'
       - '.github/workflows/build.yml'
@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "68fa223e8c7b401469bfbb45c0ccbc30f0d7f021e127f5811f50b1be41720b96  $ARCHIVE" | shasum -a 256 -c -
+          echo "9dc253e796766483b9918bfa6ebbed7090e9ed8588f2e6684b28f041e4d37148  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -85,7 +85,8 @@ jobs:
             xcrun lipo -info "$RUNNER_TEMP/probe-$arch"
           done
           cd "$SOURCE"
-          python3 tests/drawer29-overlay.py
+          python3 tests/drawer30-overlay.py
+          python3 tests/drawer30-routing.py
           python3 tests/stheno761-scope.py
           python3 tests/stheno761-button.py
           python3 tests/stheno762-binding.py
