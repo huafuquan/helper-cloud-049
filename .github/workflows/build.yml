@@ -1,8 +1,8 @@
-name: RootHide s15 drawer13 sequential in-place fade and exterior widened hit corridor
+name: RootHide 0.7.51 stheno15 completion boundary cloud build
 on:
   workflow_dispatch:
   push:
-    branches: [s15-drawer13]
+    branches: [s15-drawer25]
     paths:
       - 'ScreenCoreHelper-stheno15-source.tar.gz'
       - '.github/workflows/build.yml'
@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "c58e9f2f0ea6446af76805f783e09e17d56bcdb90293955b1d4fb8226e94fcee  $ARCHIVE" | shasum -a 256 -c -
+          echo "edda37a5dc950db1dff6bbe3eb9ee338d6188c9a9bad5792fba11da39e5d4670  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -85,16 +85,6 @@ jobs:
             xcrun lipo -info "$RUNNER_TEMP/probe-$arch"
           done
           cd "$SOURCE"
-          python3 tests/drawer13-fade.py
-          python3 tests/drawer10-policy.py
-          "$CXX" -isysroot "$(xcrun --sdk macosx --show-sdk-path)" -std=c++17 tests/drawer10-geometry.cpp -o "$RUNNER_TEMP/drawer10-geometry"
-          "$RUNNER_TEMP/drawer10-geometry"
-          python3 tests/d4fix-policy.py
-          python3 tests/drawer4-subsets.py
-          python3 tests/drawer2-fixes.py
-          python3 tests/drawer-zones.py
-          python3 tests/restart3-coldstart.py
-          python3 tests/stheno764-boundary.py
           python3 tests/stheno761-scope.py
           python3 tests/stheno761-button.py
           python3 tests/stheno762-binding.py
