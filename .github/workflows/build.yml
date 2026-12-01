@@ -1,8 +1,8 @@
-name: RootHide 0.7.51 stheno15 completion boundary cloud build
+name: RootHide 0.7.51 stheno15 cellular toggle cloud build
 on:
   workflow_dispatch:
   push:
-    branches: [s15-drawer31]
+    branches: [s15-drawer39-display-evidence]
     paths:
       - 'ScreenCoreHelper-stheno15-source.tar.gz'
       - '.github/workflows/build.yml'
@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 35
     env:
       THEOS: ${{ github.workspace }}/.roothide-theos
@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "ee5aed1f2767f647eb32ad7349c638fefcdcdb10ae4ec7554fe263668c0c4581  $ARCHIVE" | shasum -a 256 -c -
+          echo "fefdfb53667610111accef861e771bf35c122f2a80880873b607770ea4247e61  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -85,6 +85,11 @@ jobs:
             xcrun lipo -info "$RUNNER_TEMP/probe-$arch"
           done
           cd "$SOURCE"
+          python3 tests/drawer39-display.py
+          python3 tests/drawer38-release.py
+          python3 tests/drawer38-capsule.py
+          python3 tests/drawer38-ready.py
+          python3 tests/drawer33-cellular.py
           python3 tests/drawer31-close.py
           python3 tests/drawer30-overlay.py
           python3 tests/drawer30-routing.py
