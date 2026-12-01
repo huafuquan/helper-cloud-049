@@ -1,8 +1,8 @@
-name: RootHide 0.7.51 stheno15 completion boundary cloud build
+name: RootHide 0.7.51 stheno15 ARC fixed sliders cloud build
 on:
   workflow_dispatch:
   push:
-    branches: [s15-drawer31]
+    branches: [s15-drawer36-arc-sliders]
     paths:
       - 'ScreenCoreHelper-stheno15-source.tar.gz'
       - '.github/workflows/build.yml'
@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 35
     env:
       THEOS: ${{ github.workspace }}/.roothide-theos
@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "ee5aed1f2767f647eb32ad7349c638fefcdcdb10ae4ec7554fe263668c0c4581  $ARCHIVE" | shasum -a 256 -c -
+          echo "ec832aad6114143714219ee97a4991ba875518a0be2df487262827afee35ae12  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -85,6 +85,17 @@ jobs:
             xcrun lipo -info "$RUNNER_TEMP/probe-$arch"
           done
           cd "$SOURCE"
+          xcrun clang++ -std=c++17 tests/drawer34-dual.cpp -o /tmp/drawer34-dual
+          /tmp/drawer34-dual
+          python3 tests/drawer34-ui.py
+          python3 tests/drawer34-hold.py
+          python3 tests/drawer34-icons.py
+          python3 tests/drawer35-tools.py
+          clang++ -std=c++17 tests/drawer36-policy.cpp -o /tmp/drawer36-policy
+          /tmp/drawer36-policy
+          clang++ -std=c++17 tests/drawer36-haptics.cpp -o /tmp/drawer36-haptics
+          /tmp/drawer36-haptics
+          python3 tests/drawer33-cellular.py
           python3 tests/drawer31-close.py
           python3 tests/drawer30-overlay.py
           python3 tests/drawer30-routing.py
