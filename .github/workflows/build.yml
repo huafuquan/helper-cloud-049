@@ -1,8 +1,8 @@
-name: RootHide 0.7.61 stheno15 cellular toggle cloud build
+name: RootHide drawer64 native blur and Section typography
 on:
   workflow_dispatch:
   push:
-    branches: [s15-drawer63-native-settings]
+    branches: [s15-drawer64-native-blur]
     paths:
       - 'ScreenCoreHelper-stheno15-source.tar.gz'
       - '.github/workflows/build.yml'
@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "98cf493f2f51b7c86cfba209f8513f72e1686e95e0cf82236fa346596a1b6b2f  $ARCHIVE" | shasum -a 256 -c -
+          echo "6afc705249bcf79ffad6c922561db1c78ca33c3b8468d0f4d09e5e30a7ec0849  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -85,6 +85,7 @@ jobs:
             xcrun lipo -info "$RUNNER_TEMP/probe-$arch"
           done
           cd "$SOURCE"
+          python3 tests/drawer64-ui-contract.py
           python3 tests/drawer63-ui-contract.py
           python3 tests/drawer62-production.py
           python3 tests/drawer61-geometry.py
