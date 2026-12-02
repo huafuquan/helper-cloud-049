@@ -1,8 +1,8 @@
-name: RootHide 0.7.58 stheno15 cellular toggle cloud build
+name: RootHide 0.7.59 stheno15 cellular toggle cloud build
 on:
   workflow_dispatch:
   push:
-    branches: [s15-drawer58-owner-stability]
+    branches: [s15-drawer59-segment-cards]
     paths:
       - 'ScreenCoreHelper-stheno15-source.tar.gz'
       - '.github/workflows/build.yml'
@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "433d9964d9ce04a462e52fdbdf5b00d5c418c1db2c7c8294fbce2f8284beafca  $ARCHIVE" | shasum -a 256 -c -
+          echo "9d1124213e983fa5b5077634b7c85c47350011fad3841928e157a44acbc1b3b9  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -85,6 +85,7 @@ jobs:
             xcrun lipo -info "$RUNNER_TEMP/probe-$arch"
           done
           cd "$SOURCE"
+          python3 tests/drawer59-segment.py
           python3 tests/drawer58-owner.py
           python3 tests/drawer58-lifecycle.py
           python3 tests/drawer57-material.py
