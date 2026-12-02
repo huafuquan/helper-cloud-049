@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "8772efdb77a3c5a5804356d55d7e55e26ae9d154317860afa5049dd5658db37c  $ARCHIVE" | shasum -a 256 -c -
+          echo "a6152a1ace5ea1328f4818cffe21ae445e2d0553b2b7d05a167fdde3494dbf63  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -78,7 +78,7 @@ jobs:
           test -d "$SDK/System/Library/PrivateFrameworks/Preferences.framework"
           # Preserve exact pinned SDK public declaration evidence before compiling.
           cp "$SDKREPO/iPhoneOS16.5.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIViewController.h" "$GITHUB_WORKSPACE/cloud-output/UIViewController-pinned16.5.h"
-          cp "$SDK/System/Library/PrivateFrameworks/Preferences.framework/Headers/PSListController.h" "$GITHUB_WORKSPACE/cloud-output/PSListController-build.h"
+          cp "$THEOS/vendor/include/Preferences/PSListController.h" "$GITHUB_WORKSPACE/cloud-output/PSListController-build.h"
           printf '#import <UIKit/UIKit.h>\nvoid schNativeEdge64(UIViewController *c, UIScrollView *s){ [c setContentScrollView:s forEdge:NSDirectionalRectEdgeTop]; }\n' > "$RUNNER_TEMP/native-edge64.m"
           "$CC" -arch arm64e -isysroot "$SDK" -miphoneos-version-min=15.0 -fobjc-arc -Wall -Wextra -Werror -fsyntax-only "$RUNNER_TEMP/native-edge64.m"
           echo 'PASS direct public setContentScrollView:forEdge: compile, arm64e iOS15 target, same build SDK'
