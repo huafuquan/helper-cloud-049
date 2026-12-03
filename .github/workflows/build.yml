@@ -1,8 +1,8 @@
-name: RootHide drawer65 evidence-backed Prefs crash fix
+name: RootHide drawer66 committed-zone capsule refresh
 on:
   workflow_dispatch:
   push:
-    branches: [s15-drawer65-prefs-crash]
+    branches: [s15-drawer66-capsule-refresh]
     paths:
       - 'ScreenCoreHelper-stheno15-source.tar.gz'
       - '.github/workflows/build.yml'
@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "d0d0488392da79030fae8ca21cceb2e69fecd1b2a3203263b6161807beb52771  $ARCHIVE" | shasum -a 256 -c -
+          echo "691edb07280c041e9096fff5480a71b9f1d24b72b601a486615a6d772827eca8  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -91,6 +91,8 @@ jobs:
             xcrun lipo -info "$RUNNER_TEMP/probe-$arch"
           done
           cd "$SOURCE"
+          python3 tests/drawer66-refresh.py
+          python3 tests/drawer66-animation.py
           python3 tests/drawer65-lifecycle.py
           python3 tests/drawer64-ui-contract.py
           python3 tests/drawer63-ui-contract.py
