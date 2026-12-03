@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "6e8be85aabaad4fe434a101878b72ce6fa18bd9620b7c6767728ad47a516b4ac  $ARCHIVE" | shasum -a 256 -c -
+          echo "a415f489523f71dde9bb2d74467f3ed1dc1fbd11fb4c8c81d9e256db507ba3f6  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -133,6 +133,8 @@ jobs:
           python3 tests/drawer33-cellular.py
           python3 tests/drawer31-close.py
           python3 tests/drawer68-close.py
+          python3 tests/drawer68-scene.py
+          python3 tests/floating688-close.py
           python3 tests/drawer30-overlay.py
           python3 tests/drawer30-routing.py
           python3 tests/stheno761-scope.py
