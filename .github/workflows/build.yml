@@ -1,8 +1,8 @@
-name: RootHide drawer67 committed-zone capsule refresh
+name: RootHide drawer68 expanded-state committed close
 on:
   workflow_dispatch:
   push:
-    branches: [s15-drawer67-zone-lifecycle]
+    branches: [s15-drawer68-expanded-close]
     paths:
       - 'ScreenCoreHelper-stheno15-source.tar.gz'
       - '.github/workflows/build.yml'
@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "aac6ef7365f0ddcfecb85d90c3987215ea2a63f8e3182556cbf2e0eda5b0b811  $ARCHIVE" | shasum -a 256 -c -
+          echo "d64a841950f473d67ce1abb0c31296bcaac922d49822c3ee142e57e77e33b10e  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
