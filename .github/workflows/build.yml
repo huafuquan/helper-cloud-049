@@ -1,4 +1,4 @@
-name: RootHide drawer68 expanded-state committed close
+name: RootHide drawer69 opt-in close diagnostics
 on:
   workflow_dispatch:
   push:
@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "234f86145e60df20eab2845533384b91cfbd9016ace101700d97e11c93056b98  $ARCHIVE" | shasum -a 256 -c -
+          echo "64e8c5fd21c9accc53d5c0fb25168b2f8a475069695b474547ce85d1572cfaa1  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
