@@ -1,8 +1,8 @@
-name: RootHide drawer66 committed-zone capsule refresh
+name: RootHide drawer67 committed-zone capsule refresh
 on:
   workflow_dispatch:
   push:
-    branches: [s15-drawer66-capsule-refresh]
+    branches: [s15-drawer67-zone-lifecycle]
     paths:
       - 'ScreenCoreHelper-stheno15-source.tar.gz'
       - '.github/workflows/build.yml'
@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "956927d6aa38896b7283638f9264b901ab846ca025818536afcb7b5fc91374f7  $ARCHIVE" | shasum -a 256 -c -
+          echo "4a40d088ca309583242c0befe3e57d3a5fcf5572cbd36f0b0440fdc25034634f  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -91,7 +91,7 @@ jobs:
             xcrun lipo -info "$RUNNER_TEMP/probe-$arch"
           done
           cd "$SOURCE"
-          python3 tests/drawer66-refresh.py
+          python3 tests/drawer67-refresh.py
           python3 tests/drawer66-animation.py
           python3 tests/drawer65-lifecycle.py
           python3 tests/drawer64-ui-contract.py
