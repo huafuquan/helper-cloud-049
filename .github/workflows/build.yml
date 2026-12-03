@@ -1,8 +1,8 @@
-name: RootHide drawer70 production close lifecycle
+name: RootHide drawer71 production close lifecycle
 on:
   workflow_dispatch:
   push:
-    branches: [s15-drawer70-close-lifecycle]
+    branches: [s15-drawer71-confirmation-host]
     paths:
       - 'ScreenCoreHelper-stheno15-source.tar.gz'
       - '.github/workflows/build.yml'
@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "32c6384c21fc792b04f6809d4f0145663bbc6ceee4af031d191a2ff9a1576069  $ARCHIVE" | shasum -a 256 -c -
+          echo "03d6823bb7131cf3d0cb137ec69ff26044744608118f4d0ff1fcef4dac109e22  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -135,6 +135,7 @@ jobs:
           python3 tests/drawer68-close.py
           python3 tests/drawer68-scene.py
           python3 tests/drawer70-lifecycle.py
+          python3 tests/drawer71-confirmation.py
           python3 tests/close689-completion.py
           python3 tests/floating688-close.py
           python3 tests/drawer30-overlay.py
