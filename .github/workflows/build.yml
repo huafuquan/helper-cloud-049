@@ -4,7 +4,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: helper-stheno15-${{ github.ref }}
+  group: helper-drawer72-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   build:
@@ -25,7 +25,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "5917e27e6a17bcfbb0f5d5f3e569fc476a923757ba4a15e9c769041ffe052175  $ARCHIVE" | shasum -a 256 -c -
+          echo "36d2165f6323032a71229606956bcc0ccfe99c48bebb1c5c3803d2d3ca8838d1  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
