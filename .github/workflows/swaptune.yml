@@ -1,0 +1,52 @@
+name: SwapTune Fresh full RootHide
+on:
+  workflow_dispatch:
+  push:
+    branches: [swaptune-fresh-cloud]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          exec > >(tee -a artifacts/cloud-build.log) 2>&1
+          brew install ldid dpkg
+          git clone https://github.com/roothide/theos.git "$RUNNER_TEMP/theos"
+          cd "$RUNNER_TEMP/theos"
+          git checkout cfba89a53a05b4a1b822121158acc3669c20602f
+          git submodule update --init --recursive
+          cd "$GITHUB_WORKSPACE"
+          tar -xzf swaptune-source.tar.gz -C "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/source"
+          export THEOS="$RUNNER_TEMP/theos" THEOS_PACKAGE_SCHEME=roothide PATH="$(brew --prefix)/bin:$PATH"
+          git clone --filter=blob:none --sparse https://github.com/theos/sdks.git "$RUNNER_TEMP/sdks"
+          cd "$RUNNER_TEMP/sdks"
+          git checkout 0222fd5413cf4b9af096f37b4621afa2688572f7
+          git sparse-checkout set iPhoneOS16.5.sdk
+          cp -R iPhoneOS16.5.sdk "$THEOS/sdks/"
+          cd "$RUNNER_TEMP/source"
+          make clean FINALPACKAGE=1 ARCHS=arm64e
+          make package FINALPACKAGE=1 ARCHS=arm64e
+          cp packages/*.deb "$GITHUB_WORKSPACE/artifacts/"
+          dpkg-deb -c "$GITHUB_WORKSPACE"/artifacts/*.deb | tee "$GITHUB_WORKSPACE/artifacts/package-contents.txt"
+          dpkg-deb -e "$GITHUB_WORKSPACE"/artifacts/*.deb "$RUNNER_TEMP/control"
+          sh -n "$RUNNER_TEMP/control/postinst"
+          sh -n "$RUNNER_TEMP/control/prerm"
+          shasum -a 256 "$GITHUB_WORKSPACE"/artifacts/*.deb > "$GITHUB_WORKSPACE/artifacts/SHA256SUMS"
+          python3 "$RUNNER_TEMP/source/verify-v2.py"
+          cp "$RUNNER_TEMP/source/verify-v2.py" "$GITHUB_WORKSPACE/artifacts/"
+          cd "$GITHUB_WORKSPACE"
+          cp "$RUNNER_TEMP/source/swaptune-source.tar.gz" artifacts/actual-cloud-source.tar.gz
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: swaptune-fresh-cloud
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 7
