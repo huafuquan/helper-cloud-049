@@ -20,11 +20,13 @@ jobs:
           brew install ldid dpkg xz
           git clone https://github.com/roothide/theos.git "$RUNNER_TEMP/theos"
           cd "$RUNNER_TEMP/theos"
-          git checkout cfba89a53a05b4a1b822121158acc3669c20602f
+          git fetch origin cfba89a53a05b4a1b822121158acc3669c20602f
+          git checkout --detach FETCH_HEAD
           git submodule update --init --recursive
           git clone --filter=blob:none --sparse https://github.com/theos/sdks.git "$RUNNER_TEMP/sdks"
           cd "$RUNNER_TEMP/sdks"
-          git checkout 0222fd5413cf4b9af096f37b4621afa2688572f7
+          git fetch origin 0222fd5413cf4b9af096f37b4621afa2688572f7
+          git checkout --detach FETCH_HEAD
           git sparse-checkout set iPhoneOS16.5.sdk
           cp -R iPhoneOS16.5.sdk "$RUNNER_TEMP/theos/sdks/"
           cd "$GITHUB_WORKSPACE"
