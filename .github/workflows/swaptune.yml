@@ -1,0 +1,37 @@
+name: SwapTune Fresh RootHide build
+on:
+  workflow_dispatch:
+  push:
+    branches: [swaptune-fresh-cloud]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify
+        run: |
+          set -euo pipefail
+          brew install ldid dpkg
+          git clone https://github.com/roothide/theos.git "$RUNNER_TEMP/theos"
+          cd "$RUNNER_TEMP/theos"; git checkout cfba89a53a05b4a1b822121158acc3669c20602f; git submodule update --init --recursive
+          git clone --filter=blob:none --sparse https://github.com/theos/sdks.git "$RUNNER_TEMP/sdks"
+          cd "$RUNNER_TEMP/sdks"; git checkout 0222fd5413cf4b9af096f37b4621afa2688572f7; git sparse-checkout set iPhoneOS16.5.sdk
+          cp -R iPhoneOS16.5.sdk "$RUNNER_TEMP/theos/sdks/"
+          cd "$GITHUB_WORKSPACE"
+          export THEOS="$RUNNER_TEMP/theos" THEOS_PACKAGE_SCHEME=roothide PATH="$(brew --prefix)/bin:$PATH"
+          mkdir -p artifacts
+          make clean
+          make package ARCHS=arm64e FINALPACKAGE=1 2>&1 | tee artifacts/cloud-build.log
+          cp packages/*.deb artifacts/
+          dpkg-deb -c artifacts/*.deb | tee artifacts/package-contents.txt
+          dpkg-deb -e artifacts/*.deb /tmp/control
+          sh -n /tmp/control/postinst; sh -n /tmp/control/prerm
+          ldid -e /tmp/swaptunefreshd > artifacts/daemon-entitlements.plist
+          shasum -a 256 artifacts/*.deb > artifacts/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: swaptune-fresh-cloud
+          path: artifacts/
