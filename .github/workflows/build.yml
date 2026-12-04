@@ -1,134 +1,59 @@
-name: RootHide 0.4.71 zone35 cloud build
+name: SwapTune Fresh 2.0.2 RootHide build
 on:
   workflow_dispatch:
   push:
-    paths:
-      - 'ScreenCoreHelper-0.4.71-zone35.tar.gz'
-      - '.github/workflows/build.yml'
+    branches: [swaptune-fresh-final-20261204]
 permissions:
   contents: read
-concurrency:
-  group: helper-071-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
   build:
     runs-on: macos-15
-    timeout-minutes: 35
-    env:
-      THEOS: ${{ github.workspace }}/.roothide-theos
-      THEOS_PACKAGE_SCHEME: roothide
-      HOMEBREW_NO_AUTO_UPDATE: '1'
+    timeout-minutes: 40
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - name: Verify baseline, initialize, build and inspect (no install)
+      - uses: actions/checkout@v4
+      - name: Build, verify, and archive
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$GITHUB_WORKSPACE/cloud-output"
-          exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
-          echo 'WARNING: this baseline previously caused a boot failure; cloud build is not a fix.'
-          ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-0.4.71-zone35.tar.gz"
-          echo "afc0b62a3178d26b975244aca8eb91e56a80d5d16c3b1e83d3332dc6c8e9a8ab  $ARCHIVE" | shasum -a 256 -c -
-          WORK="$RUNNER_TEMP/helper-source"
-          mkdir -p "$WORK"
-          tar -xzf "$ARCHIVE" -C "$WORK"
-          cd "$WORK/ScreenCoreHelper-0.4.71-zone35-clean"
-          python3 - <<'PY'
-          import pathlib, hashlib
-          p = pathlib.Path('.')
-          listed = set()
-          for line in (p/'MANIFEST.sha256').read_text().splitlines():
-              digest, name = line.split('  ', 1)
-              f = p/name
-              assert f.is_file() and not f.is_symlink(), name
-              assert hashlib.sha256(f.read_bytes()).hexdigest() == digest, name
-              listed.add(name)
-          actual = {str(f) for f in p.rglob('*') if f.is_file()}
-          assert actual == listed | {'MANIFEST.sha256'}, actual ^ listed
-          print('Archive SHA256 and complete manifest: PASS')
-          PY
-          SOURCE="$PWD"
-          xcode-select -p
-          xcodebuild -version
-          CC="$(xcrun --find clang)"
-          CXX="$(xcrun --find clang++)"
-          "$CC" --version
-          "$CC" --version | /usr/bin/grep -q 'Apple clang'
-          brew install ldid xz dpkg
-          brew list --versions ldid xz dpkg
-          git init "$THEOS"
-          git -C "$THEOS" remote add origin https://github.com/roothide/theos.git
-          git -C "$THEOS" fetch --depth 1 origin cfba89a53a05b4a1b822121158acc3669c20602f
-          git -C "$THEOS" checkout --detach FETCH_HEAD
-          git -C "$THEOS" submodule update --init --recursive
-          git -C "$THEOS" submodule status --recursive
+          mkdir -p artifacts
+          exec > >(tee -a artifacts/cloud-build.log) 2>&1
+          brew install ldid dpkg xz
+          git clone https://github.com/roothide/theos.git "$RUNNER_TEMP/theos"
+          cd "$RUNNER_TEMP/theos"
+          git checkout cfba89a53a05b4a1b822121158acc3669c20602f
+          git submodule update --init --recursive
+          git clone --filter=blob:none --sparse https://github.com/theos/sdks.git "$RUNNER_TEMP/sdks"
+          cd "$RUNNER_TEMP/sdks"
+          git checkout 0222fd5413cf4b9af096f37b4621afa2688572f7
+          git sparse-checkout set iPhoneOS16.5.sdk
+          cp -R iPhoneOS16.5.sdk "$RUNNER_TEMP/theos/sdks/"
+          cd "$GITHUB_WORKSPACE"
+          export THEOS="$RUNNER_TEMP/theos" THEOS_PACKAGE_SCHEME=roothide PATH="$(brew --prefix)/bin:$PATH"
           test -f "$THEOS/vendor/mod/roothide/package/deb.mk"
-          SDKREPO="$RUNNER_TEMP/theos-sdks"
-          git init "$SDKREPO"
-          git -C "$SDKREPO" remote add origin https://github.com/theos/sdks.git
-          git -C "$SDKREPO" sparse-checkout init --cone
-          git -C "$SDKREPO" sparse-checkout set iPhoneOS16.5.sdk
-          git -C "$SDKREPO" fetch --depth 1 --filter=blob:none origin 0222fd5413cf4b9af096f37b4621afa2688572f7
-          git -C "$SDKREPO" checkout --detach FETCH_HEAD
-          mkdir -p "$THEOS/sdks"
-          cp -R "$SDKREPO/iPhoneOS16.5.sdk" "$THEOS/sdks/"
-          SDK="$THEOS/sdks/iPhoneOS16.5.sdk"
-          test -d "$SDK/System/Library/PrivateFrameworks/Preferences.framework"
-          # Compile/link probe uses the SAME patched 16.5 SDK, iOS 15 target and Apple toolchain.
-          # This tests compiler/linker acceptance, NOT runtime ABI/PAC compatibility.
-          printf 'int main(void){return 0;}\n' > "$RUNNER_TEMP/probe.c"
-          for arch in arm64 arm64e; do
-            "$CC" -arch "$arch" -isysroot "$SDK" -miphoneos-version-min=15.0 \
-              "$RUNNER_TEMP/probe.c" -o "$RUNNER_TEMP/probe-$arch"
-            xcrun lipo -info "$RUNNER_TEMP/probe-$arch"
-          done
-          cd "$SOURCE"
-          SDK="$SDK" THEOS="$THEOS" CLANG="$CC" sh ./validate.sh
-          make clean FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS="arm64 arm64e" \
-            TARGET_CC="$CC" TARGET_CXX="$CXX" TARGET_LD="$CXX"
-          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide ARCHS="arm64 arm64e" \
-            TARGET_CC="$CC" TARGET_CXX="$CXX" TARGET_LD="$CXX" 2>&1
-          python3 - <<'PY'
-          import pathlib, subprocess, plistlib, os, shutil, hashlib
-          run = lambda *a: subprocess.check_output(a, text=True)
-          debs = list(pathlib.Path('packages').glob('*.deb'))
-          assert len(debs) == 1, debs
-          deb = debs[0]
-          assert run('dpkg-deb','-f',str(deb),'Architecture').strip() == 'iphoneos-arm64e'
-          assert run('dpkg-deb','-f',str(deb),'Version').strip().startswith('0.4.71-zone35')
-          print(run('dpkg-deb','-I',str(deb)))
-          print(run('dpkg-deb','-c',str(deb)))
-          root = pathlib.Path(os.environ['RUNNER_TEMP'])/'inspect-deb'
-          subprocess.run(['dpkg-deb','-x',str(deb),str(root)],check=True)
-          dylibs = list(root.rglob('*.dylib'))
-          plists = list(root.rglob('*.plist'))
-          assert len(dylibs) == len(plists) == 1, (dylibs,plists)
-          lib, pl = dylibs[0], plists[0]
-          assert lib.name == 'ScreenCoreHelperUnified.dylib'
-          assert pl.name == 'ScreenCoreHelperUnified.plist' and pl.parent == lib.parent
-          assert str(lib.relative_to(root)) == 'Library/MobileSubstrate/DynamicLibraries/ScreenCoreHelperUnified.dylib'
-          with pl.open('rb') as f: data = plistlib.load(f)
-          assert data == {'Filter': {'Bundles': ['com.apple.springboard','com.apple.Preferences']}}, data
-          archs = run('xcrun','lipo','-archs',str(lib)).split()
-          assert set(archs) == {'arm64','arm64e'}, archs
-          print(run('xcrun','lipo','-info',str(lib)))
-          print(run('xcrun','otool','-hv',str(lib)))
-          print(run('xcrun','otool','-L',str(lib)))
-          print(run('xcrun','otool','-l',str(lib)))
-          subprocess.run(['ldid','-e',str(lib)],check=True)
-          output = pathlib.Path(os.environ['GITHUB_WORKSPACE'])/'cloud-output'
-          shutil.copy2(deb, output/deb.name)
-          digest = hashlib.sha256(deb.read_bytes()).hexdigest()
-          (output/'SHA256SUMS.txt').write_text(f'{digest}  {deb.name}\n')
-          print('STATIC PACKAGE CHECKS PASS; NOT a device safety/ABI/trust validation.')
-          PY
-      - name: Upload checked package, checksum and available log (also on failure)
+          tar -xzf swaptune-source.tar.gz -C "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/source"
+          mkdir -p artifacts
+          chmod 755 layout/DEBIAN/postinst layout/DEBIAN/prerm
+          make clean
+          make package ARCHS=arm64e FINALPACKAGE=1 2>&1 | tee artifacts/build.log
+          cp packages/*.deb artifacts/
+          cp "$GITHUB_WORKSPACE/swaptune-source.tar.gz" artifacts/
+          dpkg-deb -c artifacts/*.deb | tee artifacts/package-contents.txt
+          dpkg-deb -e artifacts/*.deb /tmp/deb-control
+          sh -n /tmp/deb-control/postinst
+          sh -n /tmp/deb-control/prerm
+          dpkg-deb -x artifacts/*.deb /tmp/deb-extracted
+          ldid -e /tmp/deb-extracted/usr/libexec/swaptunefresh/swaptunefreshd > artifacts/daemon-entitlements.plist
+          grep -q 'com.apple.private.security.storage.AppBundles' artifacts/daemon-entitlements.plist
+          grep -q 'com.apple.private.security.storage.AppDataContainers' artifacts/daemon-entitlements.plist
+          python3 verify-v2.py | tee artifacts/static-validation.txt
+          shasum -a 256 artifacts/*.deb artifacts/swaptune-source.tar.gz > artifacts/SHA256SUMS
+          git -C "$GITHUB_WORKSPACE" rev-parse HEAD > artifacts/source-commit.txt
+          xcrun --find clang
+          clang --version > artifacts/compiler-version.txt
+          cp -R artifacts/. "$GITHUB_WORKSPACE/artifacts/"
+      - uses: actions/upload-artifact@v4
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: helper-071-roothide-${{ github.run_id }}
-          path: cloud-output/
-          if-no-files-found: warn
-          retention-days: 3
+          name: swaptune-fresh-2.0.2-cloud
+          path: artifacts/
