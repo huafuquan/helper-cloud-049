@@ -39,6 +39,11 @@ jobs:
           make clean
           make package ARCHS=arm64e FINALPACKAGE=1 2>&1 | tee artifacts/build.log
           cp packages/*.deb artifacts/
+          mkdir -p "$RUNNER_TEMP/repack"
+          dpkg-deb -R artifacts/*.deb "$RUNNER_TEMP/repack"
+          chmod 755 "$RUNNER_TEMP/repack/DEBIAN/postinst" "$RUNNER_TEMP/repack/DEBIAN/prerm"
+          DEB="$(echo artifacts/*.deb)"
+          dpkg-deb --root-owner-group -Zxz -b "$RUNNER_TEMP/repack" "$DEB"
           cp "$GITHUB_WORKSPACE/swaptune-source.tar.gz" artifacts/
           dpkg-deb -c artifacts/*.deb | tee artifacts/package-contents.txt
           dpkg-deb -e artifacts/*.deb /tmp/deb-control
