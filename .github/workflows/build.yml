@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "bc0154a250726c18e3d6ce48decfc9da9a1c48ee05ba60ec90ec422999c0616f  $ARCHIVE" | shasum -a 256 -c -
+          echo "f7f9960e82e36ad3a28b8c36093a979ae6b7eb2ad3d5a3b958cec2094bd996d5  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -91,6 +91,8 @@ jobs:
             xcrun lipo -info "$RUNNER_TEMP/probe-$arch"
           done
           cd "$SOURCE"
+          "$CXX" -arch arm64e -isysroot "$SDK" -miphoneos-version-min=15.0 -fsyntax-only -fobjc-arc -fblocks -std=c++17 -Wall -Wextra -Werror -Wno-deprecated-declarations -I"$THEOS/vendor/include" -I"$THEOS/include" -F"$THEOS/vendor/lib" -F"$SDK/System/Library/PrivateFrameworks" SCHSystemToolsUI.mm
+          python3 tests/drawer72-geometry.py
           python3 tests/drawer67-refresh.py
           python3 tests/drawer67-accessory.py
           python3 tests/drawer67-render.py
