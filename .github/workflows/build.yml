@@ -1,15 +1,10 @@
-name: RootHide drawer70 production close lifecycle
+name: RootHide drawer73 confirmation presentation
 on:
   workflow_dispatch:
-  push:
-    branches: [s15-drawer70-close-lifecycle]
-    paths:
-      - 'ScreenCoreHelper-stheno15-source.tar.gz'
-      - '.github/workflows/build.yml'
 permissions:
   contents: read
 concurrency:
-  group: helper-stheno15-${{ github.ref }}
+  group: helper-drawer73-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   build:
@@ -30,7 +25,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "32c6384c21fc792b04f6809d4f0145663bbc6ceee4af031d191a2ff9a1576069  $ARCHIVE" | shasum -a 256 -c -
+          echo "e05a711fd1ff6f4cf0a91cc869a88a6b5596e490063f26779d873d9a8118d47f  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -91,6 +86,8 @@ jobs:
             xcrun lipo -info "$RUNNER_TEMP/probe-$arch"
           done
           cd "$SOURCE"
+          "$CXX" -arch arm64e -isysroot "$SDK" -miphoneos-version-min=15.0 -fsyntax-only -fobjc-arc -fblocks -std=c++17 -Wall -Wextra -Werror -Wno-deprecated-declarations -I"$THEOS/vendor/include" -I"$THEOS/include" -F"$THEOS/vendor/lib" -F"$SDK/System/Library/PrivateFrameworks" SCHSystemToolsUI.mm
+          python3 tests/drawer72-geometry.py
           python3 tests/drawer67-refresh.py
           python3 tests/drawer67-accessory.py
           python3 tests/drawer67-render.py
@@ -135,6 +132,8 @@ jobs:
           python3 tests/drawer68-close.py
           python3 tests/drawer68-scene.py
           python3 tests/drawer70-lifecycle.py
+          python3 tests/drawer72-confirmation.py
+          python3 tests/drawer73-animation.py
           python3 tests/close689-completion.py
           python3 tests/floating688-close.py
           python3 tests/drawer30-overlay.py
