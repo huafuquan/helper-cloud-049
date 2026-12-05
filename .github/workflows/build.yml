@@ -1,10 +1,10 @@
-name: RootHide drawer73 confirmation presentation
+name: RootHide drawer74 home canvas experiment
 on:
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: helper-drawer73-${{ github.sha }}
+  group: helper-drawer74-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   build:
@@ -25,7 +25,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/cloud-output"
           exec > >(tee -a "$GITHUB_WORKSPACE/cloud-output/build.log") 2>&1
           ARCHIVE="$GITHUB_WORKSPACE/ScreenCoreHelper-stheno15-source.tar.gz"
-          echo "fa6f27602f8edfe27b16460241bf519be00e61582a48dde988262fd75f5d09c6  $ARCHIVE" | shasum -a 256 -c -
+          echo "b15c7527ec9c10267d4487ec484e833a855d83c0705d15652c159ba00f91212a  $ARCHIVE" | shasum -a 256 -c -
           WORK="$RUNNER_TEMP/helper-source"
           mkdir -p "$WORK"
           tar -xzf "$ARCHIVE" -C "$WORK"
@@ -135,6 +135,7 @@ jobs:
           python3 tests/drawer72-confirmation.py
           python3 tests/drawer73-animation.py
           python3 tests/drawer73-aspect.py
+          python3 tests/drawer74-canvas.py
           python3 tests/close689-completion.py
           python3 tests/floating688-close.py
           python3 tests/drawer30-overlay.py
